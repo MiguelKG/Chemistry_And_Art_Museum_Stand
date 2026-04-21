@@ -1,10 +1,14 @@
 :root {
     font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; 
+    /*Color Variables*/
     --background-color: #0b0f19;
     --menu-background-color: #070a12;
     --font-color: #e8eefc;
     --button-color: #2a6df4;
-    --button-color-2: #1d479c; 
+    --button-color-2: #1d479c;
+    /*Size Variables*/
+    --default-gap: 20px;
+    --default-border-radius: 20px;
 }
 
 * {
@@ -36,4 +40,22 @@ button {
 
 button:hover {
     background-color: var(--button-color-2);
+}
+
+dialog {
+    width: 100%;
+    margin: var(--default-gap);
+    padding: var(--default-gap);
+    max-width: 700px;
+    background-color: var(--menu-background-color);
+    outline: none;
+    border: 3px solid var(--font-color);
+    border-radius: var(--default-border-radius);
+    margin: auto;
+    box-shadow: 10px 10px 1em rgb(0, 0, 0, 0.7);
+}
+
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(3px);
 }

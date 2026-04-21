@@ -12,4 +12,4 @@ debug_mode = os.getenv("DEBUG", "False")
 from views import *
 
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=8000, debug=debug_mode)
+    app.run(host='0.0.0.0', port=8000, debug=debug_mode, ssl_context='adhoc')

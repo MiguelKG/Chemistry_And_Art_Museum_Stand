@@ -3,15 +3,30 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Smartphone Museum Totem</title>
+        <title>Smartphone Museum Stand</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/default.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/phone.css') }}">
     </head>
     <body>
         <div class="body-container">
-        
+            <div class="camera-container">
+                <canvas class="camera-view" id="analysis_canvas"></canvas>
+            </div>
+            <div class="info-container">
+                <span>data</span>
+            </div>
         </div>
-        
+        <div class="portrait-warning" hidden>
+            <span>Por favor, rotacione seu dispositivo no modo paisagem</span>
+        </div>
+        <dialog>
+            <span>
+                Para aproveitar melhor a experiência, utilize seu dispositivo em modo
+                paisagem com tela cheia. Será solicitado acesso à câmera.
+            </span>
+            <button type="button" class="dialog-button" id="dialog-button">Continuar</button>
+        </dialog>
+        <video id="cam_input" autoplay muted playsinline hidden></video>
     </body>
     <script src="{{ url_for('static', filename='js/phone.js') }}"></script>
 </html>

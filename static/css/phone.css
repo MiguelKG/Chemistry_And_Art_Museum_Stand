@@ -1,0 +1,67 @@
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.body-container {
+    padding: var(--default-gap);
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    gap: var(--default-gap);
+}
+
+.camera-container {
+    border-radius: var(--default-border-radius);
+    flex: 3;
+    display: flex;
+    justify-content: center; /* Centraliza horizontalmente o corte */
+    align-items: center;
+    overflow: hidden;
+}
+
+.camera-view {
+    height: 100%;
+    width: auto;
+}
+
+.info-container {
+    flex: 1;
+    background-color: var(--menu-background-color);
+    border-radius: var(--default-border-radius);
+    padding: var(--default-gap);
+}
+
+dialog {
+    display: none;
+}
+
+dialog[open] {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+}
+
+.dialog-button {
+    width: 100%;
+    max-width: 150px;
+}
+
+.portrait-warning {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+@media (orientation: portrait) {
+    .body-container {
+        display: none;
+    }
+    .portrait-warning {
+        display: flex;
+    }
+}
