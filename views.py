@@ -19,7 +19,7 @@ def paintings(filename):
 
 @app.route('/qr_code')
 def qr_code():
-    base_url = os.getenv("SERVER_IP", "http://127.0.0.1:8000")
+    base_url = os.getenv("SERVER_IP", "https://127.0.0.1:8000")
 
     qr = qrcode.make(f"{base_url}/phone")
     
