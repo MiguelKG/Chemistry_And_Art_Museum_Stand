@@ -2,26 +2,6 @@ const video = document.getElementById('cam_input');
 const canvas = document.getElementById('analysis_canvas');
 const ctx = canvas.getContext('2d');
 
-document.addEventListener("DOMContentLoaded", () => {
-    const dialog = document.querySelector("dialog");
-    const dialogButton = document.getElementById("dialog-button");
-    dialog.showModal()
-    dialogButton.addEventListener("click", async () => {
-        dialog.close();
-
-        try {
-            await document.documentElement.requestFullscreen();
-            if (screen.orientation && screen.orientation.lock) {
-                screen.orientation.lock("landscape").catch(() => {});
-            }
-            await startStream();
-        } catch (err) {
-            console.log("Lanscape failed:", err);
-            await startStream();
-        }
-    });
-});
-
 async function startStream() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -70,3 +50,23 @@ function processFrame() {
 
     requestAnimationFrame(processFrame);
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    const dialog = document.querySelector("dialog");
+    const dialogButton = document.getElementById("dialog-button");
+    dialog.showModal()
+    dialogButton.addEventListener("click", async () => {
+        dialog.close();
+
+        try {
+            await document.documentElement.requestFullscreen();
+            if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock("landscape").catch(() => {});
+            }
+            await startStream();
+        } catch (err) {
+            console.log("Lanscape failed:", err);
+            await startStream();
+        }
+    });
+});
