@@ -1,0 +1,1 @@
+opencv.js is necessary to run the project. Put its file in static/lib

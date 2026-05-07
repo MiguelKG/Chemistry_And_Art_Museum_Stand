@@ -26,7 +26,16 @@
             </span>
             <button type="button" class="dialog-button" id="dialog-button">Continuar</button>
         </dialog>
-        <video id="cam_input" autoplay muted playsinline hidden></video>
+        <!--<video id="cam_input" autoplay muted playsinline hidden></video>-->
+        <video id="cam_input" src="{{ url_for('static', filename='test/webcam_example.mp4') }}" autoplay loop muted playsinline hidden></video>
     </body>
+    <script>
+        var Module = {
+            onRuntimeInitialized: function() {
+                onOpenCvReady();
+            }
+        };
+    </script>
+    <script async src="{{ url_for('static', filename='lib/opencv.js') }}"></script>
     <script src="{{ url_for('static', filename='js/phone.js') }}"></script>
 </html>

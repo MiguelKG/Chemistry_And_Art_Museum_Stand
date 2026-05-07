@@ -6,3 +6,5 @@ __pycache__/
 /extra/
 
 paintings/*
+static/test
+static/lib/*
