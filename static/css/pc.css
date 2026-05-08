@@ -73,12 +73,12 @@ body {
 }
 
 .aruco-container {
-    background-color: salmon;
     display: flex;
 }
 
 .aruco {
     width: 45px;
+    border: 1px solid var(--font-color);
     aspect-ratio: 1/1;
     object-fit: contain;
 }
