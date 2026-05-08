@@ -43,8 +43,9 @@ function positionArucos() {
     markers.br.style.left = (rect.right + scrollX) + "px";
     markers.br.style.top = (rect.bottom + scrollY) + "px";
 }
-
+/*
 window.addEventListener("resize", positionArucos);
 window.addEventListener("load", positionArucos);
 
 setInterval(positionArucos, 50); // garante estabilidade em animações
+*/

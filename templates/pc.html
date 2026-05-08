@@ -13,18 +13,24 @@
             <div class="title-container">
                 <h1>Totem Celular</h1>
             </div>
-            <div class="menu-container image-flex-fix">
-                <div class="menu-container-section qr-code-container image-flex-fix">
-                    <img class="qr-code" src="{{ url_for('qr_code') }}" alt="">
-                    <button class="change-mode-btn">Interagir Pelo Celular</button>
-                </div>
-                <div class="menu-container-section painting-container image-flex-fix">
-                    <img class="painting" src="{{ url_for('paintings', filename='test.jpeg') }}" alt="">
+            <div class="menu-container-section painting-container image-flex-fix">
+                <div class="painting-grid">
                     <img class="aruco tl" src="{{ url_for('static', filename='aruco_markers/aruco_0.png') }}">
+                    <div class="grid-spacer"></div> <!-- Espaço entre marcadores superiores -->
                     <img class="aruco tr" src="{{ url_for('static', filename='aruco_markers/aruco_1.png') }}">
+
+                    <div class="grid-spacer"></div>
+                    <img class="painting" src="{{ url_for('paintings', filename='test2.jpeg') }}" alt="">
+                    <div class="grid-spacer"></div>
+
                     <img class="aruco bl" src="{{ url_for('static', filename='aruco_markers/aruco_2.png') }}">
+                    <div class="grid-spacer"></div>
                     <img class="aruco br" src="{{ url_for('static', filename='aruco_markers/aruco_3.png') }}">
                 </div>
+            </div>
+            <div class="menu-container-section qr-code-container image-flex-fix">
+                <img class="qr-code" src="{{ url_for('qr_code') }}" alt="">
+                <button class="change-mode-btn">Interagir Pelo Celular</button>
             </div>
         </div>
         
