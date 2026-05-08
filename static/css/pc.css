@@ -7,7 +7,7 @@ body {
 
 .body-container {
     width: 85%;
-    height: 95vh;
+    height: 85vh;
     display: flex;
     flex-direction: column;
     gap: var(--default-gap);
@@ -15,6 +15,10 @@ body {
 
 .title-container {
     width: 100%;
+}
+
+.title-container h1 {
+    font-size: 1.5rem;
 }
 
 .menu-container {
@@ -62,8 +66,6 @@ body {
 
 .aruco {
     position: absolute;
-    width: 30px;
-    height: 30px;
     pointer-events: none;
     border: 1px solid white;
 }
