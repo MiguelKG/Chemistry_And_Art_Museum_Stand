@@ -9,7 +9,11 @@ let cw, ch, dpr;
 // Reusable color conversion matrix
 let frameGray = null;
 let lastProcessTime = 0;
+let lastDetectedPoints = { tl: null, tr: null, bl: null, br: null };
+let perspectiveMatrix = null;
+let polygon = [];
 const PROCESS_FPS = 25; // How many times per second opencv will search for ArUcos
+let lastTouchPoint = { x: 0, y: 0, time: 0 };
 
 async function startStream() {
     try {
@@ -81,6 +85,46 @@ function detectArucoAndDraw(frame) {
                 if (id === 3) points.br = { x: corners.data32F[0], y: corners.data32F[1] };
             }
 
+            lastDetectedPoints = points;
+
+            polygon = [
+                points.tl,
+                points.tr,
+                points.br,
+                points.bl
+            ];
+
+            if (polygon.every(Boolean)) {
+
+                const src = cv.matFromArray(
+                    4,
+                    1,
+                    cv.CV_32FC2,
+                    polygon.flatMap(p => [p.x, p.y])
+                );
+
+                const dst = cv.matFromArray(
+                    4,
+                    1,
+                    cv.CV_32FC2,
+                    [
+                        0, 0,
+                        1, 0,
+                        1, 1,
+                        0, 1
+                    ]
+                );
+
+                if (perspectiveMatrix)
+                    perspectiveMatrix.delete();
+
+                perspectiveMatrix =
+                    cv.getPerspectiveTransform(src, dst);
+
+                src.delete();
+                dst.delete();
+            }
+
             ctx.strokeStyle = "yellow";
             ctx.lineWidth = 4;
             ctx.setLineDash([15, 10]);
@@ -103,6 +147,25 @@ function detectArucoAndDraw(frame) {
             }
             ctx.stroke();
             ctx.setLineDash([]);
+
+            // Touchpoint canvas mark and its fadeout animation
+            if (lastTouchPoint && lastTouchPoint.time > 0) {
+                const elapsed = performance.now() - lastTouchPoint.time;
+                
+                if (elapsed < 1000) {
+                    const opacity = 1 - (elapsed / 1000);
+
+                    ctx.save();
+                    ctx.globalAlpha = opacity;
+                    ctx.fillStyle = "orange";
+                    ctx.beginPath();
+                    ctx.arc(lastTouchPoint.x, lastTouchPoint.y, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else {
+                    lastTouchPoint.time = 0;
+                }
+            }
         }
     } catch (err) {
         console.error("Detection error:", err);
@@ -143,6 +206,99 @@ function processFrame(time) {
     requestAnimationFrame(processFrame);
 }
 
+function getClickPosition(event) {
+
+    const touch =
+        event.touches?.[0] || event;
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+    const x = touch.clientX - rect.left;
+    const y = touch.clientY - rect.top;
+
+    if (!polygon.every(Boolean)) {
+
+        console.log("Quadrilateral incomplete.");
+        return;
+    }
+
+    if (!isPointInsidePolygon(x, y, polygon)) {
+
+        console.log("Click out of bounds");
+        return;
+    }
+
+    lastTouchPoint = { 
+        x: x, 
+        y: y, 
+        time: performance.now()
+    };
+
+    const uv =
+        transformPointToArtworkSpace(x, y);
+
+    console.log(uv);
+}
+
+function isPointInsidePolygon(x, y, polygon) {
+
+    let inside = false;
+
+    for (
+        let i = 0, j = polygon.length - 1;
+        i < polygon.length;
+        j = i++
+    ) {
+
+        const a = polygon[i];
+        const b = polygon[j];
+
+        const intersect =
+            ((a.y > y) !== (b.y > y)) &&
+            (
+                x <
+                ((b.x - a.x) * (y - a.y)) /
+                (b.y - a.y) +
+                a.x
+            );
+
+        if (intersect)
+            inside = !inside;
+    }
+
+    return inside;
+}
+
+// Fixes image distortion coordinates
+function transformPointToArtworkSpace(x, y) {
+
+    const point = cv.matFromArray(
+        1,
+        1,
+        cv.CV_32FC2,
+        [x, y]
+    );
+
+    const transformed = new cv.Mat();
+
+    cv.perspectiveTransform(
+        point,
+        transformed,
+        perspectiveMatrix
+    );
+
+    const uv = {
+        u: transformed.data32F[0],
+        v: transformed.data32F[1]
+    };
+
+    point.delete();
+    transformed.delete();
+
+    return uv;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const dialog = document.querySelector("dialog");
     const dialogButton = document.getElementById("dialog-button");
@@ -169,6 +325,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         resizeCanvas();
+
+        canvas.addEventListener(
+            "click",
+            getClickPosition
+        );
+
+        canvas.addEventListener(
+            "touchstart",
+            getClickPosition
+        );
         window.addEventListener("resize", resizeCanvas);
         window.addEventListener("orientationchange", resizeCanvas);
     });
