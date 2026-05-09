@@ -6,7 +6,6 @@ load_dotenv()
 
 app = Flask(__name__)
 
-app.config['PAINTINGS_FOLDER'] = os.getenv('PAINTINGS_FOLDER', 'paintings')
 debug_mode = os.getenv("DEBUG", "False")
 
 from views import *

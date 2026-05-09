@@ -2,6 +2,10 @@ const video = document.getElementById('cam_input');
 const canvas = document.getElementById('analysis_canvas');
 const ctx = canvas.getContext('2d');
 
+const maskCanvas = document.getElementById("mask_canvas");
+const maskCtx = maskCanvas.getContext("2d");
+const maskImage = document.getElementById("mask_image"); 
+
 let isOpenCvReady = false;
 let arucoDetector = null; 
 let cw, ch, dpr;
@@ -214,18 +218,33 @@ function getClickPosition(event) {
     const rect =
         canvas.getBoundingClientRect();
 
-    const x = touch.clientX - rect.left;
-    const y = touch.clientY - rect.top;
+    const x =
+        touch.clientX - rect.left;
+
+    const y =
+        touch.clientY - rect.top;
 
     if (!polygon.every(Boolean)) {
 
-        console.log("Quadrilateral incomplete.");
+        console.log(
+            "Quadrilateral incomplete."
+        );
+
         return;
     }
 
-    if (!isPointInsidePolygon(x, y, polygon)) {
+    if (
+        !isPointInsidePolygon(
+            x,
+            y,
+            polygon
+        )
+    ) {
 
-        console.log("Click out of bounds");
+        console.log(
+            "Click out of bounds"
+        );
+
         return;
     }
 
@@ -236,7 +255,29 @@ function getClickPosition(event) {
     };
 
     const uv =
-        transformPointToArtworkSpace(x, y);
+        transformPointToArtworkSpace(
+            x,
+            y
+        );
+
+    uv.u = Math.min(Math.max(uv.u, 0), 1);
+    uv.v = Math.min(Math.max(uv.v, 0), 1);
+
+    /* ADDED: mask color read */
+    const color =
+        getMaskColor(
+            uv.u,
+            uv.v
+        );
+
+    const output =
+        document.getElementById(
+            "data-output"
+        );
+
+    output.textContent =
+        `RGB(${color.r}, ${color.g}, ${color.b})`;
+    /* END ADDED */
 
     console.log(uv);
 }
@@ -299,6 +340,48 @@ function transformPointToArtworkSpace(x, y) {
     return uv;
 }
 
+function getMaskColor(u, v) {
+
+    const x =
+        Math.floor(
+            u * maskCanvas.width
+        );
+
+    const y =
+        Math.floor(
+            v * maskCanvas.height
+        );
+
+    if (maskCanvas.width === 0 || maskCanvas.height === 0) {
+        console.warn("Mask not loaded yet");
+        return { r: 0, g: 0, b: 0 };
+    }
+
+    const pixel =
+        maskCtx.getImageData(
+            x,
+            y,
+            1,
+            1
+        ).data;
+
+    return {
+        r: pixel[0],
+        g: pixel[1],
+        b: pixel[2]
+    };
+}
+
+function loadMask() {
+
+    maskCanvas.width = maskImage.naturalWidth;
+    maskCanvas.height = maskImage.naturalHeight;
+
+    maskCtx.drawImage(maskImage, 0, 0);
+
+    console.log("Mask loaded");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const dialog = document.querySelector("dialog");
     const dialogButton = document.getElementById("dialog-button");
@@ -339,6 +422,12 @@ document.addEventListener("DOMContentLoaded", () => {
         window.addEventListener("orientationchange", resizeCanvas);
     });
 });
+
+if (maskImage.complete && maskImage.naturalWidth > 0) {
+    loadMask();
+} else {
+    maskImage.onload = loadMask;
+}
 
 function onOpenCvReady() {
     console.log("OpenCV.js is ready.");

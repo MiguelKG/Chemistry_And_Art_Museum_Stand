@@ -5,6 +5,8 @@ __pycache__/
 /env/
 /extra/
 
-paintings/*
+static/paintings/*
+static/masks/*
+!static/masks/test_mask.png
 static/test
 static/lib/*

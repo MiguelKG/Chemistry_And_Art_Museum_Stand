@@ -13,7 +13,7 @@
                 <canvas class="camera-view" id="analysis_canvas"></canvas>
             </div>
             <div class="info-container">
-                <span>data</span>
+                <span id="data-output">data</span>
             </div>
         </div>
         <div class="portrait-warning" hidden>
@@ -28,6 +28,8 @@
         </dialog>
         <!--<video id="cam_input" autoplay muted playsinline hidden></video>-->
         <video id="cam_input" src="{{ url_for('static', filename='test/webcam_test.mp4') }}" autoplay loop muted playsinline hidden></video>
+        <img id="mask_image" src="{{ url_for('static', filename='masks/test_mask.png') }}" hidden>
+        <canvas id="mask_canvas" hidden></canvas>
     </body>
     <script>
         var Module = {

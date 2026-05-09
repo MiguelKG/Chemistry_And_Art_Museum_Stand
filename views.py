@@ -12,11 +12,6 @@ def pc():
 def phone():
     return render_template("phone.html")
 
-# This route serves files from the 'uploads' folder
-@app.route('/paintings/<filename>')
-def paintings(filename):
-    return send_from_directory(app.config['PAINTINGS_FOLDER'], filename)
-
 @app.route('/qr_code')
 def qr_code():
     base_url = os.getenv("SERVER_IP", "https://127.0.0.1:8000")
