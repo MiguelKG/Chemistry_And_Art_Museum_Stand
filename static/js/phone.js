@@ -17,6 +17,8 @@ let perspectiveMatrix = null;
 let polygon = [];
 const PROCESS_FPS = 30; // How many times per second opencv will search for ArUcos
 let lastTouchPoint = { x: 0, y: 0, time: 0 };
+let isTouching = false;
+let activeTouch = { x: 0, y: 0 };
 
 async function startStream() {
     try {
@@ -207,74 +209,64 @@ function processFrame(time) {
     requestAnimationFrame(processFrame);
 }
 
-function getClickPosition(event) {
+function startTouch(event) {
+    isTouching = true;
+    updateTouch(event);
+}
 
-    const touch =
-        event.touches?.[0] || event;
+function moveTouch(event) {
+    if (!isTouching) return;
+    updateTouch(event);
+}
 
-    const rect =
-        canvas.getBoundingClientRect();
+function endTouch() {
+    isTouching = false;
+}
+
+function updateTouch(event) {
+
+    const touch = event.touches?.[0] || event;
+
+    const rect = canvas.getBoundingClientRect();
 
     const x = touch.clientX - rect.left;
     const y = touch.clientY - rect.top;
 
     if (!polygon.every(Boolean)) {
-
-        console.log(
-            "Quadrilateral incomplete."
-        );
-
+        console.log("Quadrilateral incomplete.");
         return;
     }
 
     if (
-        !isPointInsidePolygon(
-            x,
-            y,
-            polygon
-        )
+        !isPointInsidePolygon(x, y, polygon)
     ) {
-
-        console.log(
-            "Click out of bounds"
-        );
-
+        console.log("Click out of bounds");
         return;
     }
 
-    lastTouchPoint = { 
-        x: x, 
-        y: y, 
+    activeTouch.x = x;
+    activeTouch.y = y;
+
+    lastTouchPoint = {
+        x,
+        y,
         time: performance.now()
     };
 
-    const uv =
-        transformPointToArtworkSpace(
-            x,
-            y
-        );
+    const uv = transformPointToArtworkSpace(x, y);
 
     uv.u = Math.min(Math.max(uv.u, 0), 1);
     uv.v = Math.min(Math.max(uv.v, 0), 1);
 
-    /* ADDED: mask color read */
-    const color =
-        getMaskColor(
-            uv.u,
-            uv.v
-        );
+    const color = getMaskColor(uv.u, uv.v);
 
-    const output =
-        document.getElementById(
-            "data-output"
-        );
+    const output = document.getElementById("data-output");
 
     output.textContent =
         `RGB(${color.r}, ${color.g}, ${color.b})`;
 
-    output.parentElement.style.backgroundColor = `rgb(${color.r}, ${color.g}, ${color.b})`;
-
-    console.log(uv);
+    output.parentElement.style.backgroundColor =
+        `rgb(${color.r}, ${color.g}, ${color.b})`;
 }
 
 function isPointInsidePolygon(x, y, polygon) {
@@ -404,15 +396,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         resizeCanvas();
 
-        canvas.addEventListener(
-            "click",
-            getClickPosition
-        );
+        canvas.addEventListener("mousedown", startTouch);
+        canvas.addEventListener("mousemove", moveTouch);
+        canvas.addEventListener("mouseup", endTouch);
+        canvas.addEventListener("mouseleave", endTouch);
 
-        canvas.addEventListener(
-            "touchstart",
-            getClickPosition
-        );
+        canvas.addEventListener("touchstart", startTouch);
+        canvas.addEventListener("touchmove", moveTouch);
+        canvas.addEventListener("touchend", endTouch);
+        
         window.addEventListener("resize", resizeCanvas);
         window.addEventListener("orientationchange", resizeCanvas);
     });
