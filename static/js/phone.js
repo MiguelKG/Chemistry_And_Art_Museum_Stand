@@ -8,15 +8,14 @@ const maskImage = document.getElementById("mask_image");
 
 let isOpenCvReady = false;
 let arucoDetector = null; 
-let cw, ch, dpr;
+let cw, ch;
 
 // Reusable color conversion matrix
 let frameGray = null;
 let lastProcessTime = 0;
-let lastDetectedPoints = { tl: null, tr: null, bl: null, br: null };
 let perspectiveMatrix = null;
 let polygon = [];
-const PROCESS_FPS = 25; // How many times per second opencv will search for ArUcos
+const PROCESS_FPS = 30; // How many times per second opencv will search for ArUcos
 let lastTouchPoint = { x: 0, y: 0, time: 0 };
 
 async function startStream() {
@@ -47,18 +46,16 @@ function resizeCanvas() {
     cw = container.clientWidth;
     ch = container.clientHeight;
 
-    dpr = window.devicePixelRatio || 1;
-
-    canvas.width = cw * dpr;
-    canvas.height = ch * dpr;
+    canvas.width = cw;
+    canvas.height = ch;
 
     canvas.style.width = cw + "px";
     canvas.style.height = ch + "px";
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     if (isOpenCvReady) {
-        if (frameGray) frameGray.delete();
+        if (frameGray) {
+            frameGray.delete();
+        }
         frameGray = new cv.Mat();
     }
 }
@@ -88,8 +85,6 @@ function detectArucoAndDraw(frame) {
                 if (id === 2) points.bl = { x: corners.data32F[2], y: corners.data32F[3] };
                 if (id === 3) points.br = { x: corners.data32F[0], y: corners.data32F[1] };
             }
-
-            lastDetectedPoints = points;
 
             polygon = [
                 points.tl,
@@ -182,6 +177,8 @@ function detectArucoAndDraw(frame) {
 }
 
 function processFrame(time) {
+    ctx.clearRect(0, 0, cw, ch);
+
     if (!cw || !ch || !video.videoWidth) {
         requestAnimationFrame(processFrame);
         return;
@@ -218,11 +215,8 @@ function getClickPosition(event) {
     const rect =
         canvas.getBoundingClientRect();
 
-    const x =
-        touch.clientX - rect.left;
-
-    const y =
-        touch.clientY - rect.top;
+    const x = touch.clientX - rect.left;
+    const y = touch.clientY - rect.top;
 
     if (!polygon.every(Boolean)) {
 
@@ -277,7 +271,8 @@ function getClickPosition(event) {
 
     output.textContent =
         `RGB(${color.r}, ${color.g}, ${color.b})`;
-    /* END ADDED */
+
+    output.parentElement.style.backgroundColor = `rgb(${color.r}, ${color.g}, ${color.b})`;
 
     console.log(uv);
 }
