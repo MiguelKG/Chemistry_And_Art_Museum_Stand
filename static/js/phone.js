@@ -62,7 +62,7 @@ function resizeCanvas() {
     }
 }
 
-function detectArucoAndDraw(frame) {
+function detectAruco(frame) {
     if (!isOpenCvReady || !arucoDetector) return;
 
     let markerCorners = new cv.MatVector();
@@ -125,48 +125,6 @@ function detectArucoAndDraw(frame) {
                 src.delete();
                 dst.delete();
             }
-
-            ctx.strokeStyle = "yellow";
-            ctx.lineWidth = 4;
-            ctx.setLineDash([15, 10]);
-
-            ctx.beginPath();
-            // Draw the lines between ArUcos
-            if (points.tl && points.tr) {
-                ctx.moveTo(points.tl.x, points.tl.y);
-                ctx.lineTo(points.tr.x, points.tr.y);
-            }
-            if (points.tr && points.br) {
-                if (!points.tl) ctx.moveTo(points.tr.x, points.tr.y);
-                ctx.lineTo(points.br.x, points.br.y);
-            }
-            if (points.br && points.bl) {
-                ctx.lineTo(points.bl.x, points.bl.y);
-            }
-            if (points.bl && points.tl) {
-                ctx.lineTo(points.tl.x, points.tl.y);
-            }
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Touchpoint canvas mark and its fadeout animation
-            if (lastTouchPoint && lastTouchPoint.time > 0) {
-                const elapsed = performance.now() - lastTouchPoint.time;
-                
-                if (elapsed < 1000) {
-                    const opacity = 1 - (elapsed / 1000);
-
-                    ctx.save();
-                    ctx.globalAlpha = opacity;
-                    ctx.fillStyle = "orange";
-                    ctx.beginPath();
-                    ctx.arc(lastTouchPoint.x, lastTouchPoint.y, 20, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                } else {
-                    lastTouchPoint.time = 0;
-                }
-            }
         }
     } catch (err) {
         console.error("Detection error:", err);
@@ -175,6 +133,57 @@ function detectArucoAndDraw(frame) {
         markerCorners.delete();
         markerIds.delete();
         rejectedCandidates.delete();
+    }
+}
+
+function drawOverlay() {
+
+    if (!polygon || polygon.length !== 4 || !polygon.every(Boolean)) return;
+    
+    const [tl, tr, br, bl] = polygon;
+
+    if (!tl && !tr && !br && !bl) return;
+
+    ctx.strokeStyle = "yellow";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([15, 10]);
+
+    ctx.beginPath();
+    // Draw the lines between ArUcos
+    if (tl && tr) {
+        ctx.moveTo(tl.x, tl.y);
+        ctx.lineTo(tr.x, tr.y);
+    }
+    if (tr && br) {
+        if (!tl) ctx.moveTo(tr.x, tr.y);
+        ctx.lineTo(br.x, br.y);
+    }
+    if (br && bl) {
+        ctx.lineTo(bl.x, bl.y);
+    }
+    if (bl && tl) {
+        ctx.lineTo(tl.x, tl.y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Touchpoint canvas mark and its fadeout animation
+    if (lastTouchPoint && lastTouchPoint.time > 0) {
+        const elapsed = performance.now() - lastTouchPoint.time;
+        
+        if (elapsed < 1000) {
+            const opacity = 1 - (elapsed / 1000);
+
+            ctx.save();
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = "orange";
+            ctx.beginPath();
+            ctx.arc(lastTouchPoint.x, lastTouchPoint.y, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        } else {
+            lastTouchPoint.time = 0;
+        }
     }
 }
 
@@ -202,9 +211,10 @@ function processFrame(time) {
         lastProcessTime = time;
         
         let frame = cv.imread(canvas);
-        detectArucoAndDraw(frame);
+        detectAruco(frame);
         frame.delete();
     }
+    drawOverlay();
 
     requestAnimationFrame(processFrame);
 }
