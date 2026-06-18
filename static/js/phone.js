@@ -22,6 +22,11 @@ let activeTouch = { x: 0, y: 0 };
 
 let currentPaintingId = null;
 let cachedPigments = [];
+const pigmentColorDiv = document.getElementById("pigment_color");
+const pigmentNameSpan = document.getElementById("pigment_name");
+const pigmentFormulaSpan = document.getElementById("pigment_formula");
+const pigmentDescriptionSpan = document.getElementById("pigment_description");
+
 const ACTIVE_PAINTING_POLLING_TIME = 5000 // Time between each check for a new active painting
 
 async function startStream() {
@@ -277,16 +282,17 @@ function updateTouch(event) {
     // Converts color to hex
     const hexColor = "#" + ((1 << 24) + (color.r << 16) + (color.g << 8) + color.b).toString(16).slice(1);
 
-    const output = document.getElementById("data-output");
-
     // Searches for hex in the pigments array
-    const match = cachedPigments.find(p => p.color_hex.toLowerCase() === hexColor.toLowerCase());
+    const match = cachedPigments.find(p => p.mask_color_hex.toLowerCase() === hexColor.toLowerCase());
 
     if (match && match.compound) {
         const comp = match.compound;
-        output.innerHTML = `<strong>${comp.name}</strong> [${comp.formula}]<br><small>${comp.description || 'Sem descrição cadastrada.'}</small>`;
+
+        pigmentNameSpan.textContent = comp.name;
+        pigmentColorDiv.style.backgroundColor = comp.color_hex;
+        pigmentFormulaSpan.textContent = comp.formula;
+        pigmentDescriptionSpan.textContent = comp.description;
     } else {
-        output.textContent = "Nenhum composto químico mapeado nessa região.";
     }
 }
 

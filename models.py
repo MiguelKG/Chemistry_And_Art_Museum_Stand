@@ -10,6 +10,7 @@ class ChemicalCompound(db.Model):
     name = db.Column(db.String(100), nullable=False, unique=True)
     formula = db.Column(db.String(50), nullable=False)
     description = db.Column(db.Text, nullable=True)
+    color_hex = db.Column(db.String(7), nullable=False, default="#FFFFFF")
 
 class Painting(db.Model):
     """
@@ -34,7 +35,7 @@ class PaintingPigment(db.Model):
     painting_id = db.Column(db.Integer, db.ForeignKey('paintings.id'), nullable=False)
     compound_id = db.Column(db.Integer, db.ForeignKey('chemical_compounds.id'), nullable=False)
     
-    color_hex = db.Column(db.String(7), nullable=False)
+    mask_color_hex = db.Column(db.String(7), nullable=False)
 
     painting = db.relationship('Painting')
     compound = db.relationship('ChemicalCompound')

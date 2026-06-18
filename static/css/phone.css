@@ -32,6 +32,23 @@ body {
     background-color: var(--menu-background-color);
     border-radius: var(--default-border-radius);
     padding: var(--default-gap);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--default-gap);
+    overflow: auto;
+}
+
+.info-container-header {
+    display: flex;
+    align-items: center;
+    gap: var(--default-gap);
+}
+
+#pigment_color {
+    border-radius: 50%;
+    aspect-ratio: 1/1;
+    width: 2rem;
 }
 
 dialog {
