@@ -1,8 +1,12 @@
 import os
 from main import app
-from flask import render_template, send_from_directory, Response
+from flask import render_template, Response, request, jsonify, url_for
 import io
 import qrcode
+from database import db
+from models import Painting, ActivePainting, PaintingPigment, PaintingPigmentSchema
+
+painting_pigment_schema = PaintingPigmentSchema(many=True)
 
 @app.route("/")
 def pc():
@@ -24,3 +28,42 @@ def qr_code():
     buf.seek(0)
     
     return Response(buf.getvalue(), mimetype='image/png')
+
+@app.route('/api/current-painting-data', methods=['GET'])
+def get_current_painting_data():
+    active = ActivePainting.query.first()
+    if not active:
+        return jsonify({"error": "No active painting configured on totem"}), 404
+        
+    pigments = PaintingPigment.query.filter_by(painting_id=active.painting_id).all()
+    
+    return jsonify({
+        "painting_id": active.painting.id,
+        "title": active.painting.title,
+        "image_url": url_for('static', filename=f"paintings/{active.painting.image_filename}"),
+        "mask_url": url_for('static', filename=f"masks/{active.painting.mask_filename}"),
+        "pigments": painting_pigment_schema.dump(pigments)
+    }), 200
+
+@app.route('/api/update-active-painting', methods=['POST'])
+def update_active_painting():
+
+    data = request.get_json()
+    new_painting_id = data.get('painting_id')
+        
+    if not new_painting_id:
+        return jsonify({"error": "painting_id parameter is required"}), 400
+    
+    painting_exists = Painting.query.get(new_painting_id)
+    if not painting_exists:
+        return jsonify({"error": "Painting not found in database catalog"}), 404
+        
+    active = ActivePainting.query.first()
+    if not active:
+        active = ActivePainting(painting_id=new_painting_id)
+        db.session.add(active)
+    else:
+        active.painting_id = new_painting_id
+        
+    db.session.commit()
+    return jsonify({"message": f"Totem updated to painting: {painting_exists.title}"}), 200

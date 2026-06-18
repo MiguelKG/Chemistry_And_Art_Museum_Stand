@@ -20,6 +20,10 @@ let lastTouchPoint = { x: 0, y: 0, time: 0 };
 let isTouching = false;
 let activeTouch = { x: 0, y: 0 };
 
+let currentPaintingId = null;
+let cachedPigments = [];
+const ACTIVE_PAINTING_POLLING_TIME = 5000 // Time between each check for a new active painting
+
 async function startStream() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -270,13 +274,20 @@ function updateTouch(event) {
 
     const color = getMaskColor(uv.u, uv.v);
 
+    // Converts color to hex
+    const hexColor = "#" + ((1 << 24) + (color.r << 16) + (color.g << 8) + color.b).toString(16).slice(1);
+
     const output = document.getElementById("data-output");
 
-    output.textContent =
-        `RGB(${color.r}, ${color.g}, ${color.b})`;
+    // Searches for hex in the pigments array
+    const match = cachedPigments.find(p => p.color_hex.toLowerCase() === hexColor.toLowerCase());
 
-    output.parentElement.style.backgroundColor =
-        `rgb(${color.r}, ${color.g}, ${color.b})`;
+    if (match && match.compound) {
+        const comp = match.compound;
+        output.innerHTML = `<strong>${comp.name}</strong> [${comp.formula}]<br><small>${comp.description || 'Sem descrição cadastrada.'}</small>`;
+    } else {
+        output.textContent = "Nenhum composto químico mapeado nessa região.";
+    }
 }
 
 function isPointInsidePolygon(x, y, polygon) {
@@ -379,6 +390,24 @@ function loadMask() {
     console.log("Mask loaded");
 }
 
+function checkActivePainting() {
+    fetch('/api/current-painting-data')
+        .then(res => {
+            if (!res.ok) throw new Error("Totem offline or unconfigured");
+            return res.json();
+        })
+        .then(data => {
+            if (data.painting_id !== currentPaintingId) {
+                currentPaintingId = data.painting_id;
+                cachedPigments = data.pigments || [];
+
+                maskImage.onload = loadMask;
+                maskImage.src = data.mask_url;
+            }
+        })
+        .catch(err => console.error("Error on the painting polling sync", err));
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const dialog = document.querySelector("dialog");
     const dialogButton = document.getElementById("dialog-button");
@@ -420,11 +449,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-if (maskImage.complete && maskImage.naturalWidth > 0) {
-    loadMask();
-} else {
-    maskImage.onload = loadMask;
-}
+checkActivePainting();
+setInterval(checkActivePainting, ACTIVE_PAINTING_POLLING_TIME);
 
 function onOpenCvReady() {
     console.log("OpenCV.js is ready.");
