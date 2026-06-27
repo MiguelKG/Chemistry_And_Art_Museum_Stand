@@ -1,1 +1,1 @@
-opencv.js is necessary to run the project. Put its file in static/lib
+opencv.js and 3Dmol-min.js are necessary to run the project. Put their respective files in static/lib
