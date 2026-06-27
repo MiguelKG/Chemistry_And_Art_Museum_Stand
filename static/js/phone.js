@@ -1,10 +1,10 @@
-const video = document.getElementById('cam_input');
-const canvas = document.getElementById('analysis_canvas');
+const video = document.getElementById('cam-input');
+const canvas = document.getElementById('analysis-canvas');
 const ctx = canvas.getContext('2d');
 
-const maskCanvas = document.getElementById("mask_canvas");
-const maskCtx = maskCanvas.getContext("2d");
-const maskImage = document.getElementById("mask_image"); 
+const maskCanvas = document.getElementById("mask-canvas");
+const maskCtx = maskCanvas.getContext('2d');
+const maskImage = document.getElementById("mask-image"); 
 
 let isOpenCvReady = false;
 let arucoDetector = null; 
@@ -15,19 +15,35 @@ let frameGray = null;
 let lastProcessTime = 0;
 let perspectiveMatrix = null;
 let polygon = [];
-const PROCESS_FPS = 30; // How many times per second opencv will search for ArUcos
 let lastTouchPoint = { x: 0, y: 0, time: 0 };
 let isTouching = false;
 let activeTouch = { x: 0, y: 0 };
 
 let currentPaintingId = null;
 let cachedPigments = [];
-const pigmentColorDiv = document.getElementById("pigment_color");
-const pigmentNameSpan = document.getElementById("pigment_name");
-const pigmentFormulaSpan = document.getElementById("pigment_formula");
-const pigmentDescriptionSpan = document.getElementById("pigment_description");
+const pigmentColorDiv = document.getElementById("pigment-color");
+const pigmentNameSpan = document.getElementById("pigment-name");
+const pigmentFormulaSpan = document.getElementById("pigment-formula");
+const pigmentDescriptionSpan = document.getElementById("pigment-description");
+const pigmentStructure = document.getElementById("pigment-structure");
+const pigmentLightAbsorptionSpan = document.getElementById("pigment-light-absorption");
+const moleculeViewerButton = document.getElementById("molecule-view-button");
 
+let animationFrameId = null;
+
+const PROCESS_FPS = 30; // How many times per second opencv will search for ArUcos
 const ACTIVE_PAINTING_POLLING_TIME = 5000 // Time between each check for a new active painting
+const COLOR_TOLERANCE = 5; // Tolerance for mask hex color match
+
+document.addEventListener('molecule-open', () => {
+    video.pause();
+    cancelAnimationFrame(animationFrameId);
+});
+
+document.addEventListener('molecule-close', () => {
+    video.play();
+    processFrame();
+});
 
 async function startStream() {
     try {
@@ -200,7 +216,7 @@ function processFrame(time) {
     ctx.clearRect(0, 0, cw, ch);
 
     if (!cw || !ch || !video.videoWidth) {
-        requestAnimationFrame(processFrame);
+        animationFrameId = requestAnimationFrame(processFrame);
         return;
     }
 
@@ -225,7 +241,7 @@ function processFrame(time) {
     }
     drawOverlay();
 
-    requestAnimationFrame(processFrame);
+    animationFrameId = requestAnimationFrame(processFrame);
 }
 
 function startTouch(event) {
@@ -240,6 +256,17 @@ function moveTouch(event) {
 
 function endTouch() {
     isTouching = false;
+}
+
+function colorDistance(hex1, hex2) {
+    const parse = hex => [
+        parseInt(hex.slice(1, 3), 16),
+        parseInt(hex.slice(3, 5), 16),
+        parseInt(hex.slice(5, 7), 16)
+    ];
+    const [r1, g1, b1] = parse(hex1);
+    const [r2, g2, b2] = parse(hex2);
+    return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2);
 }
 
 function updateTouch(event) {
@@ -283,16 +310,36 @@ function updateTouch(event) {
     const hexColor = "#" + ((1 << 24) + (color.r << 16) + (color.g << 8) + color.b).toString(16).slice(1);
 
     // Searches for hex in the pigments array
-    const match = cachedPigments.find(p => p.mask_color_hex.toLowerCase() === hexColor.toLowerCase());
+    let match = null;
+
+    for (const p of cachedPigments) {
+        const dist = colorDistance(p.mask_color_hex, hexColor);
+        if (dist < COLOR_TOLERANCE && (!match || dist < match.dist)) {
+            match = { pigment: p, dist };
+        }
+    }
+
+    match = match?.pigment;
 
     if (match && match.compound) {
         const comp = match.compound;
+
+        pigmentColorDiv.style.display = 'block';
+        moleculeViewerButton.style.display = 'block';
 
         pigmentNameSpan.textContent = comp.name;
         pigmentColorDiv.style.backgroundColor = comp.color_hex;
         pigmentFormulaSpan.textContent = comp.formula;
         pigmentDescriptionSpan.textContent = comp.description;
-    } else {
+        pigmentStructure.innerHTML = "<b>Estrutura</b>: " + comp.structure;
+        pigmentLightAbsorptionSpan.innerHTML = "<b>Absorção de luz</b>: λ < " + comp.absorption_edge_nm + " nm";
+
+        if (comp.molecule_filename) {
+            loadMolecule(comp.name, `/static/molecules/${comp.molecule_filename}`);
+            document.getElementById('molecule-view-button').style.display = 'block';
+        } else {
+            document.getElementById('molecule-view-button').style.display = 'none';
+        }
     }
 }
 
@@ -415,11 +462,11 @@ function checkActivePainting() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const dialog = document.querySelector("dialog");
-    const dialogButton = document.getElementById("dialog-button");
-    dialog.showModal();
-    dialogButton.addEventListener("click", async () => {
-        dialog.close();
+    const welcomeDialog = document.getElementById("welcome-dialog");
+    const welcomeDialogButton = document.getElementById("welcome-dialog-button");
+    welcomeDialog.showModal();
+    welcomeDialogButton.addEventListener("click", async () => {
+        welcomeDialog.close();
 
         try {
             // Toggles between video test mode and webcam

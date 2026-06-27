@@ -16,44 +16,65 @@ def seed_database():
                 name="Nenhuma", 
                 formula="", 
                 description="Não há pigmento aqui...",
-                color_hex="#000000"
+                color_hex="#000000",
+                structure="Nenhum",
+                absorption_edge_nm=0,
+                molecule_filename=None
             ),
             ChemicalCompound(
                 name="Negro de Carbono", 
                 formula="C", 
                 description="Um dos pigmentos mais antigos da humanidade, obtido historicamente através da queima de materiais orgânicos (como madeira ou ossos). Apresenta excelente estabilidade, opacidade e coloração preta profunda.",
-                color_hex="#000000"
+                color_hex="#000000",
+                structure="Alotrópico de Carbono (Amorfo/Grafítico)",
+                absorption_edge_nm=700,
+                molecule_filename="carbon_black.sdf"
             ),
             ChemicalCompound(
                 name="Lake Red", 
-                formula="C₁₇H₁₂ClN₂NaO₄S", 
+                formula="C₃₄H₂₄BaCl₂N₄O₈S₂", 
                 description="Pigmento orgânico sintético de tom vermelho vibrante. Faz parte da família dos corantes azóicos fixados em uma base mineral insolúvel, muito popular na pintura comercial e artística do século XX por sua intensidade cromática.",
-                color_hex="#9F3543"
+                color_hex="#9F3543",
+                structure="Orgânico Sintético (Corante Azóico Precipitado)",
+                absorption_edge_nm=600,
+                molecule_filename="lake_red.sdf"
             ),
             ChemicalCompound(
                 name="Amarelo de Cádmio", 
                 formula="CdS", 
                 description="Baseado em sulfeto de cádmio, este pigmento brilhante revolucionou a paleta dos artistas a partir do século XIX. Oferece um amarelo caloroso, extremamente saturado e com grande resistência à luz.",
-                color_hex="#FFF600"
+                color_hex="#FFF600",
+                structure="Inorgânico Covalente (Semicondutor Cristalino)",
+                absorption_edge_nm=520,
+                molecule_filename="cadmium_yellow.sdf"
+            ),
+            ChemicalCompound(
+                name="Carbonato de Cálcio", 
+                formula="CaCO₃", 
+                description="Mineral abundante e de baixo custo, amplamente utilizado como pigmento branco de carga ou opacificante. Confere textura, corpo e alvura a tintas, papéis e plásticos.",
+                color_hex="#EAE6DF",
+                structure="Inorgânico Iônico (Mineral Carbonato)",
+                absorption_edge_nm=400,
+                molecule_filename="calcium_carbonate.sdf"
             ),
             # Guessed pigments
-            ChemicalCompound(
-                name="Branco de Zinco", 
-                formula="ZnO", 
-                description="Composto por óxido de zinco, ganhou força na virada do século XX como uma alternativa segura e não tóxica ao antigo Branco de Chumbo. É um branco mais frio e semi-transparente, ideal para misturas delicadas.",
-                color_hex="#FDF8FF"
-            ),
             ChemicalCompound(
                 name="Terra Verde", 
                 formula="K [ (Al,Fe 3+ ),(Fe 2+ ,Mg)](AlSi 3 ,Si 4 )O 10 (OH) 2", 
                 description="Pigmento natural de origem mineral (silicatos). Possui um tom verde-oliva suave e transparente, consagrado desde a Idade Média e a Renascença para a criação de subtons de pele e sombras de paisagens rústicas.",
-                color_hex="#41472F"
+                color_hex="#41472F",
+                structure="Inorgânico (Silicato Complexo / Filossilicato)",
+                absorption_edge_nm=500,
+                molecule_filename=None
             ), 
             ChemicalCompound(
                 name="Umbra Natural", 
                 formula="SiO₂ + Al₂O₃ + Fe₂O₃ + Fe₃O₄ + H₂O", 
-                description="Uma argila natural rica em óxidos de ferro e manganês. Fornece um tom castanho (marrom) escuro, profundo e ligeiramente esverdeado. É amplamente apreciada por sua secagem rápida e versatilidade na pintura a óleo.",
-                color_hex="#635147"
+                description="Uma argila natural rica em óxidos de ferro e manganês. Fornece um tom castanho (marrom) escuro ligeiramente esverdeado. É amplamente apreciada por sua secagem rápida e versatilidade na pintura a óleo.",
+                color_hex="#635147",
+                structure="Inorgânico (Mistura de Óxidos e Argilominerais)",
+                absorption_edge_nm=550,
+                molecule_filename=None
             )
         ]
         db.session.add_all(compounds)
@@ -73,7 +94,7 @@ def seed_database():
         # Map your compounds to the painting using standard hex color values
         pigment_links = [
             PaintingPigment(painting_id=paintings[0].id, compound_id=compounds[0].id, mask_color_hex="#000000"),
-            PaintingPigment(painting_id=paintings[0].id, compound_id=compounds[1].id, mask_color_hex="#010101"),
+            PaintingPigment(painting_id=paintings[0].id, compound_id=compounds[1].id, mask_color_hex="#101010"),
             PaintingPigment(painting_id=paintings[0].id, compound_id=compounds[2].id, mask_color_hex="#ff0000"),
             PaintingPigment(painting_id=paintings[0].id, compound_id=compounds[3].id, mask_color_hex="#ffff00"),
             PaintingPigment(painting_id=paintings[0].id, compound_id=compounds[4].id, mask_color_hex="#ffffff"),

@@ -11,6 +11,9 @@ class ChemicalCompound(db.Model):
     formula = db.Column(db.String(50), nullable=False)
     description = db.Column(db.Text, nullable=True)
     color_hex = db.Column(db.String(7), nullable=False, default="#FFFFFF")
+    structure = db.Column(db.String(100), nullable=False)
+    absorption_edge_nm = db.Column(db.Integer, nullable=True)
+    molecule_filename = db.Column(db.String(255), nullable=True)
 
 class Painting(db.Model):
     """

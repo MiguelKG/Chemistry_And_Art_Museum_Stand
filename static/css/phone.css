@@ -41,21 +41,51 @@ body {
 
 .info-container-header {
     display: flex;
-    align-items: center;
     gap: var(--default-gap);
 }
 
-#pigment_color {
+#pigment-color {
+    display: none;
+    align-self: flex-start;
     border-radius: 50%;
     aspect-ratio: 1/1;
     width: 2rem;
+    flex-shrink: 0;
 }
 
-dialog {
+#pigment-name {
+    align-self: center;
+}
+
+#pigment-formula {
+    font-weight: bold;
+}
+
+#molecule-view-button {
     display: none;
+    align-self: center;
+    width: min(200px, 100%);
 }
 
-dialog[open] {
+#molecule-viewer {
+    position: relative;
+    width: 100%;
+    height: 100px;
+}
+
+#welcome-dialog {
+    display: none;
+    width: 100%;
+    padding: var(--default-gap);
+    max-width: 700px;
+    background-color: var(--menu-background-color);
+    border: 3px solid var(--font-color);
+    border-radius: var(--default-border-radius);
+    margin: auto;
+    box-shadow: 10px 10px 1em rgb(0, 0, 0, 0.7);
+}
+
+#welcome-dialog[open] {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -63,7 +93,7 @@ dialog[open] {
     gap: 30px;
 }
 
-.dialog-button {
+#welcome-dialog-button {
     width: 100%;
     max-width: 150px;
 }

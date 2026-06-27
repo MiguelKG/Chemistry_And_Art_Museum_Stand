@@ -1,0 +1,43 @@
+#molecule-dialog {
+    border: none;
+    padding: var(--default-gap);
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    display: none;
+    flex-direction: column;
+    gap: var(--default-gap);
+    background-color: var(--background-color);
+    box-sizing: border-box;
+}
+
+#molecule-dialog[open] {
+    display: flex;
+}
+
+.molecule-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.molecule-dialog-header span {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+#molecule-dialog-close {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+#molecule-viewer {
+    display: block;
+    position: relative;
+    flex: 1;
+    width: 100%;
+}

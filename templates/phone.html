@@ -6,37 +6,53 @@
         <title>Smartphone Museum Stand</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/default.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/phone.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/molecule_viewer.css') }}">
     </head>
     <body>
         <div class="body-container">
             <div class="camera-container">
-                <canvas class="camera-view" id="analysis_canvas"></canvas>
+                <canvas class="camera-view" id="analysis-canvas"></canvas>
             </div>
             <div class="info-container">
                 <div class="info-container-header">
-                    <div id="pigment_color"></div>
-                    <span id="pigment_name"></span>
+                    <div id="pigment-color"></div>
+                    <span id="pigment-name">Toque em algum lugar da obra de arte para começar.</span>
                 </div>
-                <span id="pigment_formula"></span>
-                <span id="pigment_description"></span>
+                <span id="pigment-formula"></span>
+                <span id="pigment-description"></span>
+                <span id="pigment-structure"></span>
+                <span id="pigment-light-absorption"></span>
+                <button id="molecule-view-button">Ver Molécula 3D</button>
             </div>
         </div>
+
+        <dialog id="molecule-dialog">
+            <div class="molecule-dialog-header">
+                <span id="molecule-dialog-name"></span>
+                <button id="molecule-dialog-close">✕</button>
+            </div>
+            <molecule-viewer id="molecule-viewer"></molecule-viewer>
+        </dialog>
+        
         <div class="portrait-warning" hidden>
             <span>Por favor, rotacione seu dispositivo no modo paisagem</span>
         </div>
-        <dialog>
+
+        <dialog id="welcome-dialog">
             <span>
                 Para aproveitar melhor a experiência, utilize seu dispositivo em modo
                 paisagem com tela cheia. Será solicitado acesso à câmera.
             </span>
-            <button type="button" class="dialog-button" id="dialog-button">Continuar</button>
+            <button type="button" id="welcome-dialog-button">Continuar</button>
         </dialog>
-        <video id="cam_input"
-            src="{{ url_for('static', filename='test/webcam_test.mp4') }}"
+
+        <video id="cam-input"
+            src="{{ url_for('static', filename='test/webcam_test1.mp4') }}"
             autoplay loop muted playsinline hidden></video>
-        <img id="mask_image" hidden>
-        <canvas id="mask_canvas" hidden></canvas>
+        <img id="mask-image" hidden>
+        <canvas id="mask-canvas" hidden></canvas>
     </body>
+
     <script>
         var Module = {
             onRuntimeInitialized: function() {
@@ -45,5 +61,7 @@
         };
     </script>
     <script async src="{{ url_for('static', filename='lib/opencv.js') }}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.5.3/3Dmol-min.js"></script>
     <script src="{{ url_for('static', filename='js/phone.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/molecule_viewer.js') }}"></script>
 </html>
