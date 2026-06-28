@@ -1,13 +1,24 @@
 # seed.py
 from main import app
 from database import db
-from models import ChemicalCompound, Painting, PaintingPigment, ActivePainting
+from models import Painting, Artist, ChemicalCompound, PaintingPigment, ActivePainting
 
 def seed_database():
     with app.app_context():
         print("Cleaning up old data...")
         db.drop_all()
         db.create_all()
+
+        print("Inserting artists...")
+        artists = [
+            Artist(
+                name="Benette Casaretto Motta",
+                biography="Biografia da artista aqui...",
+                photo_filename="benette.png"
+            )
+        ]
+        db.session.add_all(artists)
+        db.session.flush()
 
         print("Inserting chemical compounds...")
         
@@ -83,15 +94,18 @@ def seed_database():
         print("Inserting paintings catalog...")
 
         paintings = [
-            Painting(title="Sem Nome", artist="Benette Casaretto Motta", image_filename="benette.png", mask_filename="benette_mask.png"),
-            Painting(title="A Noite Estrelada", artist="Vincent van Gogh", image_filename="test.jpeg", mask_filename="starry_night_mask.png"),
-            Painting(title="Monalisa", artist="Leonardo da Vinci", image_filename="test2.jpeg", mask_filename="monalisa_mask.png")
+            Painting(
+                title="Sem Nome",
+                image_filename="benette.png",
+                mask_filename="benette_mask.png",
+                artist_id=artists[0].id
+            ),
         ]
         db.session.add_all(paintings)
         db.session.flush()
 
         print("Linking pigments to painting using example mask hex colors...")
-        # Map your compounds to the painting using standard hex color values
+        # Maps the pigments chemical compounds to the paintings using standard hex color values
         pigment_links = [
             PaintingPigment(painting_id=paintings[0].id, compound_id=compounds[0].id, mask_color_hex="#000000"),
             PaintingPigment(painting_id=paintings[0].id, compound_id=compounds[1].id, mask_color_hex="#101010"),

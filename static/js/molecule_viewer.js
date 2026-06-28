@@ -1,17 +1,17 @@
 class MoleculeViewer extends HTMLElement {
     connectedCallback() {
         this._viewer = null;
-        this._pendingSdf = null;
+        this._currentSdf = null;
     }
 
     init() {
         if (this._viewer) return;
-        this._viewer = $3Dmol.createViewer(this, { backgroundColor: '#111111' });
+        this._viewer = $3Dmol.createViewer(this, { backgroundColor: '#070a12' });
     }
 
     load(sdf) {
+        this._currentSdf = sdf;
         if (!document.getElementById('molecule-dialog').open) {
-            this._pendingSdf = sdf;
             return;
         }
         this._loadSdf(sdf);
@@ -49,9 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(() => {
             viewer.init();
             viewer._viewer.resize();
-            if (viewer._pendingSdf) {
-                viewer._loadSdf(viewer._pendingSdf);
-                viewer._pendingSdf = null;
+            if (viewer._currentSdf) {
+                viewer._loadSdf(viewer._currentSdf);
             }
         });
         document.dispatchEvent(new CustomEvent('molecule-open'));

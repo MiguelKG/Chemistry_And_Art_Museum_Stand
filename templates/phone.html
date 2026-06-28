@@ -7,6 +7,7 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/default.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/phone.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/molecule_viewer.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/artist_dialog.css') }}">
     </head>
     <body>
         <div class="body-container">
@@ -33,8 +34,19 @@
             </div>
             <molecule-viewer id="molecule-viewer"></molecule-viewer>
         </dialog>
+
+        <dialog id="artist-dialog">
+            <div class="artist-dialog-header">
+                <span id="artist-dialog-name">Nome</span>
+                <button id="artist-dialog-close">✕</button>
+            </div>
+            <div class="artist-dialog-body">
+                    <img id="artist-dialog-image"/>
+                    <p id="artist-dialog-biography">Biografia da artista aqui...</p>
+            </div>
+        </dialog>
         
-        <div class="portrait-warning" hidden>
+        <div class="portrait-warning">
             <span>Por favor, rotacione seu dispositivo no modo paisagem</span>
         </div>
 
@@ -64,4 +76,5 @@
     <script src="{{ url_for('static', filename='lib/3Dmol-min.js') }}"></script>
     <script src="{{ url_for('static', filename='js/phone.js') }}"></script>
     <script src="{{ url_for('static', filename='js/molecule_viewer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/artist_dialog.js') }}"></script>
 </html>

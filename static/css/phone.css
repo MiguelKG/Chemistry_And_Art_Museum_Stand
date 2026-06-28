@@ -65,6 +65,7 @@ body {
     display: none;
     align-self: center;
     width: min(200px, 100%);
+    margin-top: auto;
 }
 
 #molecule-viewer {
@@ -99,6 +100,8 @@ body {
 }
 
 .portrait-warning {
+    display: none;
+    padding: var(--default-gap);
     justify-content: center;
     align-items: center;
     text-align: center;
@@ -110,5 +113,8 @@ body {
     }
     .portrait-warning {
         display: flex;
+    }
+    dialog {
+        display: none !important;
     }
 }

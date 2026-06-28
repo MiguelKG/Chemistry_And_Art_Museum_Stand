@@ -21,19 +21,27 @@ let activeTouch = { x: 0, y: 0 };
 
 let currentPaintingId = null;
 let cachedPigments = [];
+let currentPaintingArtist = null;
+
 const pigmentColorDiv = document.getElementById("pigment-color");
 const pigmentNameSpan = document.getElementById("pigment-name");
 const pigmentFormulaSpan = document.getElementById("pigment-formula");
 const pigmentDescriptionSpan = document.getElementById("pigment-description");
 const pigmentStructure = document.getElementById("pigment-structure");
 const pigmentLightAbsorptionSpan = document.getElementById("pigment-light-absorption");
+
 const moleculeViewerButton = document.getElementById("molecule-view-button");
+
+const artistNameSpan = document.getElementById('artist-dialog-name');
+const artistBiographyParagraph = document.getElementById('artist-dialog-biography');
+const artistImage = document.getElementById('artist-dialog-image');
 
 let animationFrameId = null;
 
 const PROCESS_FPS = 30; // How many times per second opencv will search for ArUcos
 const ACTIVE_PAINTING_POLLING_TIME = 5000 // Time between each check for a new active painting
 const COLOR_TOLERANCE = 5; // Tolerance for mask hex color match
+const ARTIST_SIGNATURE_COLOR = '#ff00ff'; // Color of artist easter egg
 
 document.addEventListener('molecule-open', () => {
     video.pause();
@@ -309,6 +317,11 @@ function updateTouch(event) {
     // Converts color to hex
     const hexColor = "#" + ((1 << 24) + (color.r << 16) + (color.g << 8) + color.b).toString(16).slice(1);
 
+    if (hexColor.toLowerCase() === ARTIST_SIGNATURE_COLOR) {
+        document.getElementById('artist-dialog').showModal();
+        return;
+    }
+
     // Searches for hex in the pigments array
     let match = null;
 
@@ -453,9 +466,14 @@ function checkActivePainting() {
             if (data.painting_id !== currentPaintingId) {
                 currentPaintingId = data.painting_id;
                 cachedPigments = data.pigments || [];
+                currentPaintingArtist = data.artist || null;
 
                 maskImage.onload = loadMask;
                 maskImage.src = data.mask_url;
+
+                artistNameSpan.textContent = currentPaintingArtist.name;
+                artistBiographyParagraph.textContent = currentPaintingArtist.biography;
+                artistImage.src = currentPaintingArtist.photo_url;
             }
         })
         .catch(err => console.error("Error on the painting polling sync", err));

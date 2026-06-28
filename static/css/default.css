@@ -42,6 +42,15 @@ button:hover {
     background-color: var(--button-color-2);
 }
 
+@keyframes dialog-fadein {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+dialog[open] {
+    animation: dialog-fadein 0.5s ease;
+}
+
 dialog::backdrop {
     background-color: rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(3px);

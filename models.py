@@ -23,9 +23,10 @@ class Painting(db.Model):
     
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     title = db.Column(db.String(150), nullable=False)
-    artist = db.Column(db.String(100), nullable=True)
     image_filename = db.Column(db.String(255), nullable=False)
     mask_filename = db.Column(db.String(255), nullable=False)
+    artist_id = db.Column(db.Integer, db.ForeignKey('artists.id'), nullable=True)
+    artist = db.relationship('Artist')
 
 class PaintingPigment(db.Model):
     """
@@ -45,6 +46,16 @@ class PaintingPigment(db.Model):
 
     # Composite index targeting the lookup by painting and hex color code
     __table_args__ = (db.Index('idx_painting_id', 'painting_id'),)
+
+class Artist(db.Model):
+    """
+    Represents an artist associated with a painting.
+    """
+    __tablename__ = 'artists'
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    name = db.Column(db.String(100), nullable=False)
+    biography = db.Column(db.Text, nullable=True)
+    photo_filename = db.Column(db.String(255), nullable=True)
 
 class ActivePainting(db.Model):
     """
@@ -66,3 +77,8 @@ class PaintingPigmentSchema(ma.SQLAlchemyAutoSchema):
         model = PaintingPigment
         load_instance = True
         include_fk = True
+
+class ArtistSchema(ma.SQLAlchemyAutoSchema):
+    class Meta:
+        model = Artist
+        load_instance = True
