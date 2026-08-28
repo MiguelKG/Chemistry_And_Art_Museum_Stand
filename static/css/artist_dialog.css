@@ -7,7 +7,6 @@
     max-width: 100vw;
     max-height: 100vh;
     flex-direction: column;
-    gap: var(--default-gap);
     background-color: var(--background-color);
     box-sizing: border-box;
 }
@@ -31,16 +30,45 @@
 }
 
 .artist-dialog-body {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: var(--default-gap);
+    overflow-y: auto;
     flex: 1;
+    white-space: pre-line;
+    text-align: justify;
+    margin-left: 20%;
+    margin-right: 20%;
+    line-height: 1.5rem;
 }
 
 .artist-dialog-body img {
+    float: left;
+    height: 40%;
     aspect-ratio: 1/1;
-    min-width: 0;
-    max-width: 100%;
     object-fit: cover;
     border-radius: var(--default-border-radius);
+    margin-right: var(--default-gap);
+}
+
+#artist-dialog-biography {
+    margin-top: -1.6rem;
+}
+
+@media (max-width: 1000px) {
+    .artist-dialog-body {
+        margin-left: 10%;
+        margin-right: 10%;
+    }
+    .artist-dialog-body img {
+        height: 60%;
+    }
+}
+@media (max-width: 400px) {
+    .artist-dialog-body {
+        margin-left: var(--default-gap);
+        margin-right: var(--default-gap);
+    }
+    .artist-dialog-body img {
+        float: none;
+        display: block;
+        margin: 0 auto var(--default-gap) auto;
+    }
 }
