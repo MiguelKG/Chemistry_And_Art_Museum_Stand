@@ -54,8 +54,9 @@ class Artist(db.Model):
     __tablename__ = 'artists'
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(100), nullable=False)
-    biography = db.Column(db.Text, nullable=True)
     photo_filename = db.Column(db.String(255), nullable=True)
+    biography = db.Column(db.Text, nullable=True)
+    reference = db.Column(db.Text, nullable=True)
 
 class ActivePainting(db.Model):
     """

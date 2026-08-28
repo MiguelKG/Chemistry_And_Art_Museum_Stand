@@ -33,8 +33,9 @@ const pigmentLightAbsorptionSpan = document.getElementById("pigment-light-absorp
 const moleculeViewerButton = document.getElementById("molecule-view-button");
 
 const artistNameSpan = document.getElementById('artist-dialog-name');
-const artistBiographyParagraph = document.getElementById('artist-dialog-biography');
 const artistImage = document.getElementById('artist-dialog-image');
+const artistBiographyParagraph = document.getElementById('artist-dialog-biography');
+const artistReferenceParagraph = document.getElementById('artist-dialog-reference');
 
 let animationFrameId = null;
 
@@ -472,8 +473,9 @@ function checkActivePainting() {
                 maskImage.src = data.mask_url;
 
                 artistNameSpan.textContent = currentPaintingArtist.name;
-                artistBiographyParagraph.textContent = currentPaintingArtist.biography;
                 artistImage.src = currentPaintingArtist.photo_url;
+                artistBiographyParagraph.textContent = currentPaintingArtist.biography;
+                artistReferenceParagraph.textContent = currentPaintingArtist.reference;
             }
         })
         .catch(err => console.error("Error on the painting polling sync", err));

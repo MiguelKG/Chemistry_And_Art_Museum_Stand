@@ -68,12 +68,6 @@ body {
     margin-top: auto;
 }
 
-#molecule-viewer {
-    position: relative;
-    width: 100%;
-    height: 100px;
-}
-
 #welcome-dialog {
     display: none;
     width: 100%;

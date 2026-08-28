@@ -13,8 +13,9 @@ def seed_database():
         artists = [
             Artist(
                 name="Benette Casaretto Motta",
+                photo_filename="benette.png",
                 biography="Nascida em Pelotas/RS em 1925, estudou desenho desde a infância e integrou a primeira turma da Escola de Belas Artes de Pelotas, em 1949. Produziu obras com temáticas de flores, naturezas-mortas, paisagens, retratos, figuras religiosas, bailarinas, palhaços e representações femininas. Nelas utilizou diferentes suportes e técnicas, como telas de tecido, chapas de Eucatex, técnicas pictóricas variadas e combinações de cores. Em 1982, recebeu a distinção Mérito Zona Sul por sua contribuição à arte regional. \n\nEm 2022, durante estudos de conservação e restauração de pinturas do Palácio Piratini, uma obra registrada como de autoria desconhecida chamou a atenção das pesquisadoras. Na parte inferior direita da pintura, havia uma assinatura: “BENETTE 63”. A obra não estava identificada como sendo de Benette, apesar de trazer sua assinatura. Este achado abriu caminho para novas pesquisas sobre sua trajetória, suas obras, seus materiais e suas técnicas. A investigação também indicou que ela era, até então, a única mulher artista representada no acervo do Palácio Piratini. \n\nA história de Benette permite pensar como o reconhecimento em seu próprio tempo não garante a permanência na memória histórica, especialmente quando se trata de mulheres no campo das artes.",
-                photo_filename="benette.png"
+                reference="A HORA DO SUL. Abençoada Benedicta: relembra a trajetória de Benette Casaretto Motta. A hora do Sul, 9 abr. 2026. Disponível em: https://ahoradosul.com.br/conteudos/2026/04/09/abencoada-benedicta-relembra-a-trajetoria-de-benette-casaretto-motta-1/ . Acesso em: 12 ago. 2026.\n\nLOPES, L. Q. et al. Investigação e contextualização de técnicas e materiais da artista pelotense Benette Casaretto Motta – ações preliminares. Revista Eletrônica Ventilando Acervos, Florianópolis, v. especial, n. 1, p. 90-105, 2023."
             )
         ]
         db.session.add_all(artists)

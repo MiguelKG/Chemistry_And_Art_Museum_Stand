@@ -45,8 +45,9 @@ def get_current_painting_data():
         "pigments": painting_pigment_schema.dump(pigments),
         "artist": {
             "name": active.painting.artist.name,
+            "photo_url": url_for('static', filename=f"artists/{active.painting.artist.photo_filename}"),
             "biography": active.painting.artist.biography,
-            "photo_url": url_for('static', filename=f"artists/{active.painting.artist.photo_filename}")
+            "reference": active.painting.artist.reference
         } if active.painting.artist else None
     }), 200
 

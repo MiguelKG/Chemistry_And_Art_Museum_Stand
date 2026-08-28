@@ -52,6 +52,10 @@
     margin-top: -1.6rem;
 }
 
+#artist-dialog-reference {
+    font-weight: bold;
+}
+
 @media (max-width: 1000px) {
     .artist-dialog-body {
         margin-left: 10%;
