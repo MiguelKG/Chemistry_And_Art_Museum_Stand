@@ -35,7 +35,7 @@ def seed_database():
             ),
             ChemicalCompound(
                 name="Negro de Carbono", 
-                formula="C", 
+                formula="C₇₂H₂₆O₇S", 
                 description="Um dos pigmentos mais antigos da humanidade, obtido historicamente através da queima de materiais orgânicos (como madeira ou ossos). Apresenta excelente estabilidade, opacidade e coloração preta profunda.",
                 color_hex="#000000",
                 structure="Alotrópico de Carbono (Amorfo/Grafítico)",
@@ -44,7 +44,7 @@ def seed_database():
             ),
             ChemicalCompound(
                 name="Lake Red", 
-                formula="C₃₄H₂₄BaCl₂N₄O₈S₂", 
+                formula="C₁₇H₁₃ClN₂O₄S", 
                 description="Pigmento orgânico sintético de tom vermelho vibrante. Faz parte da família dos corantes azóicos fixados em uma base mineral insolúvel, muito popular na pintura comercial e artística do século XX por sua intensidade cromática.",
                 color_hex="#9F3543",
                 structure="Orgânico Sintético (Corante Azóico Precipitado)",
