@@ -40,6 +40,7 @@ def get_current_painting_data():
     return jsonify({
         "painting_id": active.painting.id,
         "title": active.painting.title,
+        "description": active.painting.description,
         "image_url": url_for('static', filename=f"paintings/{active.painting.image_filename}"),
         "mask_url": url_for('static', filename=f"masks/{active.painting.mask_filename}"),
         "pigments": painting_pigment_schema.dump(pigments),

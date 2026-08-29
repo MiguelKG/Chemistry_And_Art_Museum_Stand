@@ -99,6 +99,7 @@ def seed_database():
                 title="Sem Nome",
                 image_filename="benette.png",
                 mask_filename="benette_mask.png",
+                description="Pintura a óleo retratando um grande buquê de rosas de diversas cores, dispostas diagonalmente da esquerda para a direita sobre uma superfície de pedra clara. As rosas variam entre tons de rosa, amarelo, vermelho e pêssego, com folhagem verde entremeada. No canto inferior esquerdo, algumas pétalas soltas caem sobre a superfície. O fundo é escuro, em tons de marrom e verde-oliva, contrastando com as cores vivas das flores. No canto inferior esquerdo da tela, há a assinatura da artista.",
                 artist_id=artists[0].id
             ),
         ]

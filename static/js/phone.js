@@ -4,11 +4,16 @@ const ctx = canvas.getContext('2d');
 
 const maskCanvas = document.getElementById("mask-canvas");
 const maskCtx = maskCanvas.getContext('2d');
-const maskImage = document.getElementById("mask-image"); 
+const maskImage = document.getElementById("mask-image");
+
+const paintingInfoDiv = document.getElementById('painting-info');
+const paintingTitleSpan = document.getElementById('painting-title');
+const paintingDescriptionParagraph = document.getElementById('painting-description');
 
 let isOpenCvReady = false;
 let arucoDetector = null; 
 let cw, ch;
+let welcomeDismissed = false;
 
 // Reusable color conversion matrix
 let frameGray = null;
@@ -350,10 +355,14 @@ function updateTouch(event) {
 
         if (comp.molecule_filename) {
             loadMolecule(comp.name, `/static/molecules/${comp.molecule_filename}`);
-            document.getElementById('molecule-view-button').style.display = 'block';
+            moleculeViewerButton.style.display = 'block';
         } else {
-            document.getElementById('molecule-view-button').style.display = 'none';
+            moleculeViewerButton.style.display = 'none';
         }
+
+        document.dispatchEvent(new CustomEvent('a11y:pigment-selected', {
+            detail: { id: comp.name, container: document.getElementById('pigment-name').closest('.info-container') }
+        }));
     }
 }
 
@@ -469,6 +478,9 @@ function checkActivePainting() {
                 cachedPigments = data.pigments || [];
                 currentPaintingArtist = data.artist || null;
 
+                paintingTitleSpan.textContent = data.title;
+                paintingDescriptionParagraph.textContent = data.description || '';
+
                 maskImage.onload = loadMask;
                 maskImage.src = data.mask_url;
 
@@ -476,6 +488,11 @@ function checkActivePainting() {
                 artistImage.src = currentPaintingArtist.photo_url;
                 artistBiographyParagraph.textContent = currentPaintingArtist.biography;
                 artistReferenceParagraph.textContent = currentPaintingArtist.reference;
+
+                if (welcomeDismissed) {
+                    Accessibility.readPaintingInfo();
+                }
+                Accessibility.resetPigmentMemory();
             }
         })
         .catch(err => console.error("Error on the painting polling sync", err));
@@ -485,8 +502,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const welcomeDialog = document.getElementById("welcome-dialog");
     const welcomeDialogButton = document.getElementById("welcome-dialog-button");
     welcomeDialog.showModal();
+
     welcomeDialogButton.addEventListener("click", async () => {
         welcomeDialog.close();
+        welcomeDismissed = true;
 
         try {
             // Toggles between video test mode and webcam

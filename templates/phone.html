@@ -10,6 +10,7 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/artist_dialog.css') }}">
     </head>
     <body>
+        <button id="a11y-toggle-button">🔇 Áudio</button>
         <div class="body-container">
             <div class="camera-container">
                 <canvas class="camera-view" id="analysis-canvas"></canvas>
@@ -17,13 +18,13 @@
             <div class="info-container">
                 <div class="info-container-header">
                     <div id="pigment-color"></div>
-                    <span id="pigment-name">Toque em algum lugar da obra de arte para começar.</span>
+                    <span id="pigment-name" data-tts>Toque em algum lugar da obra de arte para começar.</span>
                 </div>
                 <span id="pigment-formula"></span>
-                <span id="pigment-description"></span>
-                <span id="pigment-structure"></span>
-                <span id="pigment-light-absorption"></span>
-                <button id="molecule-view-button">Ver Molécula 3D</button>
+                <span id="pigment-description" data-tts></span>
+                <span id="pigment-structure" data-tts></span>
+                <span id="pigment-light-absorption" data-tts></span>
+                <button id="molecule-view-button" data-tts data-tts-alt="Botão Ver Molécula 3D">Ver Molécula 3D</button>
             </div>
         </div>
 
@@ -37,14 +38,14 @@
 
         <dialog id="artist-dialog">
             <div class="artist-dialog-header">
-                <span id="artist-dialog-name">Nome</span>
-                <button id="artist-dialog-close">✕</button>
+                <span id="artist-dialog-name" data-tts>Nome</span>
+                <button id="artist-dialog-close" data-tts data-tts-alt="Botão de Fechar">✕</button>
             </div>
             <div class="artist-dialog-body">
                 <img id="artist-dialog-image"/>
-                <p id="artist-dialog-biography">Biografia da artista aqui...</p>
-                <span>Referências:</span>
-                <p id="artist-dialog-reference">Referências utilizadas aqui...</p>
+                <p id="artist-dialog-biography" data-tts>Biografia da artista aqui...</p>
+                <span data-tts>Referências:</span>
+                <p id="artist-dialog-reference" data-tts>Referências utilizadas aqui...</p>
             </div>
         </dialog>
         
@@ -53,11 +54,11 @@
         </div>
 
         <dialog id="welcome-dialog">
-            <span>
+            <span data-tts>
                 Para aproveitar melhor a experiência, utilize seu dispositivo em modo
                 paisagem com tela cheia. Será solicitado acesso à câmera.
             </span>
-            <button type="button" id="welcome-dialog-button">Continuar</button>
+            <button type="button" id="welcome-dialog-button" data-tts data-tts-alt="Botão continuar">Continuar</button>
         </dialog>
 
         <video id="cam-input"
@@ -65,6 +66,11 @@
             autoplay loop muted playsinline hidden></video>
         <img id="mask-image" hidden>
         <canvas id="mask-canvas" hidden></canvas>
+
+        <div id="painting-info" hidden>
+            <span id="painting-title" data-tts></span>
+            <p id="painting-description" data-tts></p>
+        </div>
     </body>
 
     <script>
@@ -76,7 +82,8 @@
     </script>
     <script async src="{{ url_for('static', filename='lib/opencv.js') }}"></script>
     <script src="{{ url_for('static', filename='lib/3Dmol-min.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/phone.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
     <script src="{{ url_for('static', filename='js/molecule_viewer.js') }}"></script>
     <script src="{{ url_for('static', filename='js/artist_dialog.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/phone.js') }}"></script>
 </html>
