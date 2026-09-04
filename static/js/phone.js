@@ -323,7 +323,7 @@ function updateTouch(event) {
     // Converts color to hex
     const hexColor = "#" + ((1 << 24) + (color.r << 16) + (color.g << 8) + color.b).toString(16).slice(1);
 
-    if (hexColor.toLowerCase() === ARTIST_SIGNATURE_COLOR) {
+    if (colorDistance(hexColor, ARTIST_SIGNATURE_COLOR) < COLOR_TOLERANCE) {
         document.getElementById('artist-dialog').showModal();
         return;
     }
