@@ -8,7 +8,7 @@ class ChemicalCompound(db.Model):
     
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(100), nullable=False, unique=True)
-    formula = db.Column(db.String(50), nullable=False)
+    formula = db.Column(db.String(100), nullable=False)
     description = db.Column(db.Text, nullable=True)
     color_hex = db.Column(db.String(7), nullable=False, default="#FFFFFF")
     structure = db.Column(db.String(100), nullable=False)
