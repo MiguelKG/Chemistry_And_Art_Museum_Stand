@@ -49,6 +49,9 @@ const ACTIVE_PAINTING_POLLING_TIME = 5000 // Time between each check for a new a
 const COLOR_TOLERANCE = 5; // Tolerance for mask hex color match
 const ARTIST_SIGNATURE_COLOR = '#ff00ff'; // Color of artist easter egg
 
+let lastValidPolygonTime = 0;
+const POLYGON_TIMEOUT_MS = 2000;
+
 document.addEventListener('molecule-open', () => {
     video.pause();
     cancelAnimationFrame(animationFrameId);
@@ -127,39 +130,17 @@ function detectAruco(frame) {
                 if (id === 3) points.br = { x: corners.data32F[0], y: corners.data32F[1] };
             }
 
-            polygon = [
-                points.tl,
-                points.tr,
-                points.br,
-                points.bl
-            ];
+            if (points.tl && points.tr && points.bl && points.br) {
+                polygon = [points.tl, points.tr, points.br, points.bl];
+                lastValidPolygonTime = performance.now();
 
-            if (polygon.every(Boolean)) {
-
-                const src = cv.matFromArray(
-                    4,
-                    1,
-                    cv.CV_32FC2,
-                    polygon.flatMap(p => [p.x, p.y])
-                );
-
-                const dst = cv.matFromArray(
-                    4,
-                    1,
-                    cv.CV_32FC2,
-                    [
-                        0, 0,
-                        1, 0,
-                        1, 1,
-                        0, 1
-                    ]
-                );
+                const src = cv.matFromArray(4, 1, cv.CV_32FC2, polygon.flatMap(p => [p.x, p.y]));
+                const dst = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, 1, 0, 1, 1, 0, 1]);
 
                 if (perspectiveMatrix)
                     perspectiveMatrix.delete();
 
-                perspectiveMatrix =
-                    cv.getPerspectiveTransform(src, dst);
+                perspectiveMatrix = cv.getPerspectiveTransform(src, dst);
 
                 src.delete();
                 dst.delete();
@@ -176,6 +157,10 @@ function detectAruco(frame) {
 }
 
 function drawOverlay() {
+
+    if (performance.now() - lastValidPolygonTime > POLYGON_TIMEOUT_MS) {
+        polygon = [];
+    }
 
     if (!polygon || polygon.length !== 4 || !polygon.every(Boolean)) return;
     
@@ -354,7 +339,7 @@ function updateTouch(event) {
         pigmentLightAbsorptionSpan.innerHTML = "<b>Absorção de luz</b>: λ < " + comp.absorption_edge_nm + " nm";
 
         if (comp.molecule_filename) {
-            loadMolecule(comp.name, `/static/molecules/${comp.molecule_filename}`);
+            loadMolecule(comp.name, comp.molecule_filename);
             moleculeViewerButton.style.display = 'block';
         } else {
             moleculeViewerButton.style.display = 'none';
@@ -476,6 +461,7 @@ function checkActivePainting() {
             if (data.painting_id !== currentPaintingId) {
                 currentPaintingId = data.painting_id;
                 cachedPigments = data.pigments || [];
+                preloadMolecules(cachedPigments);
                 currentPaintingArtist = data.artist || null;
 
                 paintingTitleSpan.textContent = data.title;

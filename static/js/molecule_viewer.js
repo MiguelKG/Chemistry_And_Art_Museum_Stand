@@ -1,7 +1,8 @@
 class MoleculeViewer extends HTMLElement {
     connectedCallback() {
         this._viewer = null;
-        this._currentSdf = null;
+        this._currentContent = null;
+        this._currentExtension = null;
     }
 
     init() {
@@ -9,23 +10,25 @@ class MoleculeViewer extends HTMLElement {
         this._viewer = $3Dmol.createViewer(this, { backgroundColor: '#070a12' });
     }
 
-    load(sdf) {
-        this._currentSdf = sdf;
+    load(content, extension) {
+        this._currentContent = content;
+        this._currentExtension = extension;
         if (!document.getElementById('molecule-dialog').open) {
             return;
         }
-        this._loadSdf(sdf);
+        this._loadFile(content, extension);
     }
 
-    _loadSdf(sdf) {
+    _loadFile(content, extension) {
+        const format = extension === 'cif' ? 'cif' : 'sdf';
+
         this._viewer.clear();
-        this._viewer.addModel(sdf, 'sdf');
+        this._viewer.addModel(content, format);
         this._viewer.setStyle({}, { stick: { radius: 0.15 }, sphere: { scale: 0.25 } });
         this._viewer.zoomTo();
         this._viewer.render();
         this._viewer.spin(true);
     }
-
 
     clear() {
         if (!this._viewer) return;
@@ -42,15 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const viewer = document.getElementById('molecule-viewer');
     const closeBtn = document.getElementById('molecule-dialog-close');
     const openBtn = document.getElementById('molecule-view-button');
-    const nameLabel = document.getElementById('molecule-dialog-name');
 
     openBtn.addEventListener('click', () => {
         dialog.showModal();
         requestAnimationFrame(() => {
             viewer.init();
             viewer._viewer.resize();
-            if (viewer._currentSdf) {
-                viewer._loadSdf(viewer._currentSdf);
+            if (viewer._currentContent) {
+                viewer._loadFile(viewer._currentContent, viewer._currentExtension);
             }
         });
         document.dispatchEvent(new CustomEvent('molecule-open'));
@@ -71,17 +73,38 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+const moleculeCache = {};
 
-function loadMolecule(name, sdfPath) {
+function preloadMolecules(pigments) {
+    for (const p of pigments) {
+        if (!p.compound?.molecule_filename) continue;
+        const filename = p.compound.molecule_filename;
+        if (moleculeCache[filename]) continue;
+        const path = `/static/molecules/${filename}`;
+        fetch(path)
+            .then(r => r.text())
+            .then(content => { moleculeCache[filename] = content; })
+            .catch(err => console.error('Error pre-loading molecule:', err));
+    }
+}
+
+function loadMolecule(name, filename) {
     const viewer = document.getElementById('molecule-viewer');
     const nameLabel = document.getElementById('molecule-dialog-name');
-    const openBtn = document.getElementById('molecule-view-button');
+    const extension = filename.split('.').pop();
 
     nameLabel.textContent = name;
-    openBtn.removeAttribute('hidden');
 
-    fetch(sdfPath)
+    if (moleculeCache[filename]) {
+        viewer.load(moleculeCache[filename], extension);
+        return;
+    }
+
+    fetch(`/static/molecules/${filename}`)
         .then(r => r.text())
-        .then(sdf => viewer.load(sdf))
-        .catch(err => console.error('Erro ao carregar SDF:', err));
+        .then(content => {
+            moleculeCache[filename] = content;
+            viewer.load(content, extension);
+        })
+        .catch(err => console.error('Error loading molecule file:', err));
 }
