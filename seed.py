@@ -58,7 +58,7 @@ def seed_database():
                 color_hex="#FFF600",
                 structure="Inorgânico Covalente (Semicondutor Cristalino)",
                 absorption_edge_nm=520,
-                molecule_filename="cadmium_yellow.sdf"
+                molecule_filename="cadmium_yellow.cif"
             ),
             ChemicalCompound(
                 name="Carbonato de Cálcio", 
