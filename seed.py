@@ -49,7 +49,7 @@ def seed_database():
                 color_hex="#9F3543",
                 structure="Orgânico Sintético (Corante Azóico Precipitado)",
                 absorption_edge_nm=600,
-                molecule_filename="lake_red.sdf"
+                molecule_filename="lake_red.cif"
             ),
             ChemicalCompound(
                 name="Amarelo de Cádmio", 
