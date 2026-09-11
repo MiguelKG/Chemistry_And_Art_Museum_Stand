@@ -9,10 +9,12 @@ class ChemicalCompound(db.Model):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(100), nullable=False, unique=True)
     formula = db.Column(db.String(100), nullable=False)
-    description = db.Column(db.Text, nullable=True)
+    structure = db.Column(db.Text, nullable=False)
     color_hex = db.Column(db.String(7), nullable=False, default="#FFFFFF")
-    structure = db.Column(db.String(100), nullable=False)
-    absorption_edge_nm = db.Column(db.Integer, nullable=True)
+    history = db.Column(db.Text, nullable=True)
+    color_explanation = db.Column(db.Text, nullable=True)
+    curiosities = db.Column(db.JSON, nullable=True)
+    references = db.Column(db.JSON, nullable=True)
     molecule_filename = db.Column(db.String(255), nullable=True)
 
 class Painting(db.Model):

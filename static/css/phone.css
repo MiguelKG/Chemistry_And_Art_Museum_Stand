@@ -67,6 +67,21 @@ body {
     font-weight: bold;
 }
 
+#pigment-curiosities {
+    padding-left: 1.2em;
+}
+
+#pigment-references li {
+    list-style-type: none;
+}
+
+#pigment-references,
+#pigment-curiosities {
+    display: flex;
+    flex-direction: column;
+    gap: var(--default-gap);
+}
+
 #molecule-view-button {
     display: none;
     align-self: center;

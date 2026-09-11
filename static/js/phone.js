@@ -31,9 +31,13 @@ let currentPaintingArtist = null;
 const pigmentColorDiv = document.getElementById("pigment-color");
 const pigmentNameSpan = document.getElementById("pigment-name");
 const pigmentFormulaSpan = document.getElementById("pigment-formula");
-const pigmentDescriptionSpan = document.getElementById("pigment-description");
-const pigmentStructure = document.getElementById("pigment-structure");
-const pigmentLightAbsorptionSpan = document.getElementById("pigment-light-absorption");
+const pigmentHistorySpan = document.getElementById("pigment-history");
+const pigmentStructureSpan = document.getElementById("pigment-structure");
+const pigmentColorExplanationSpan = document.getElementById("pigment-color-explanation");
+const pigmentCuriositiesLabel = document.getElementById("pigment-curiosities-label");
+const pigmentCuriositiesUl = document.getElementById("pigment-curiosities");
+const pigmentReferencesLabel = document.getElementById("pigment-references-label");
+const pigmentReferencesUl = document.getElementById("pigment-references");
 
 const moleculeViewerButton = document.getElementById("molecule-view-button");
 
@@ -334,9 +338,31 @@ function updateTouch(event) {
         pigmentNameSpan.textContent = comp.name;
         pigmentColorDiv.style.backgroundColor = comp.color_hex;
         pigmentFormulaSpan.textContent = comp.formula;
-        pigmentDescriptionSpan.textContent = comp.description;
-        pigmentStructure.innerHTML = "<b>Estrutura</b>: " + comp.structure;
-        pigmentLightAbsorptionSpan.innerHTML = "<b>Absorção de luz</b>: λ < " + comp.absorption_edge_nm + " nm";
+        pigmentHistorySpan.innerHTML = comp.history ? ("<b>Contexto Histórico</b>: " + comp.history) : "";
+        pigmentStructureSpan.innerHTML = comp.structure ? ("<b>Estrutura</b>: " + comp.structure) : "";
+        pigmentColorExplanationSpan.innerHTML = comp.color_explanation ? ("<b>Por que essa cor?</b>: " + comp.color_explanation) : "";
+
+        // Add curiosities to HTML
+        pigmentCuriositiesUl.innerHTML = '';
+        const curiosities = comp.curiosities || [];
+        pigmentCuriositiesLabel.style.display = curiosities.length ? 'block' : 'none';
+        curiosities.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            li.setAttribute('data-tts', '');
+            pigmentCuriositiesUl.appendChild(li);
+        });
+
+        // Add references to HTML
+        pigmentReferencesUl.innerHTML = '';
+        const references = comp.references || [];
+        pigmentReferencesLabel.style.display = references.length ? 'block' : 'none';
+        references.forEach(item => {
+            const li = document.createElement('li');
+            li.innerHTML = "<b>" + item + "</b>";
+            li.setAttribute('data-tts', '');
+            pigmentReferencesUl.appendChild(li);
+        });
 
         if (comp.molecule_filename) {
             loadMolecule(comp.name, comp.molecule_filename);

@@ -25,70 +25,136 @@ def seed_database():
         
         compounds = [
             ChemicalCompound(
-                name="Nenhuma", 
-                formula="", 
-                description="Não há pigmento aqui...",
-                color_hex="#000000",
+                name="Nenhuma",
+                formula="",
                 structure="Nenhum",
-                absorption_edge_nm=0,
+                color_hex="#000000",
+                history=None,
+                color_explanation="Não há pigmento aqui...",
+                curiosities=None,
                 molecule_filename=None
             ),
             ChemicalCompound(
-                name="Negro de Carbono", 
-                formula="C₇₂H₂₆O₇S", 
-                description="Um dos pigmentos mais antigos da humanidade, obtido historicamente através da queima de materiais orgânicos (como madeira ou ossos). Apresenta excelente estabilidade, opacidade e coloração preta profunda.",
+                name="Negro de Osso",
+                formula="C + Ca₁₀(PO₄)₆(OH)₂ + CaCO₃ (Representação Simplificada)",
+                structure="Pigmento inorgânico/orgânico de origem animal obtido por carbonização (aquecimento com oxigênio limitado). Tem composição bifásica, sendo cerca de 10% a 20% fase carbonácea (domínios desorganizados de carbono com redes hexagonais semelhantes a fragmentos de grafeno) com o resto sendo fase mineral (composta predominantemente por hidroxiapatita (Ca₁₀(PO₄)₆(OH)₂), acrescida de cerca de 6% de carbonato de cálcio (CaCO₃) e traços de fosfato de magnésio).",
                 color_hex="#000000",
-                structure="Alotrópico de Carbono (Amorfo/Grafítico)",
-                absorption_edge_nm=700,
-                molecule_filename="carbon_black.sdf"
+                history="Pigmento negro de origem animal tradicional. O Ivory Black autêntico era obtido da carbonização de marfim, mas com o tempo os nomes tornaram-se sinônimos comerciais para variedades refinadas do Bone Black.",
+                color_explanation="A cor preta é produzida exclusivamente pela fase carbonácea, que absorve intensamente a luz visível em toda a amplitude do espectro, refletindo pouquíssima luz. A fase mineral (hidroxiapatita) não contribui para a cor escura.",
+                curiosities=[
+                    "Diferente do pigmento ''negro de carbono'' (quase 100% carbono), o Bone Black conserva mais de 80% de sua massa em fase mineral óssea.",
+                ],
+                references=[
+                    "DAVERI, Alessia; MALAGODI, Marco; VAGNINI, Manuela. The Bone Black Pigment Identification by Noninvasive, In Situ Infrared Reflection Spectroscopy. Journal of Analytical Methods in Chemistry, 2018, art. 6595643, 8 p. DOI: 10.1155/2018/6595643",
+                    "HADDAD, Abed; RANDALL, Megan; ZYCHERMAN, Lynda; MARTINS, Ana. Reviving Alexander Calder's Man-Eater with Pennants: A Technical Examination of the Original Paint Palette. Heritage, v. 4, n. 3, p. 1920–1937, 2021. DOI: 10.3390/heritage4030109",
+                    "KHODABAKHSHI, Saeed; FULVIO, Pasquale F.; ANDREOLI, Enrico. Carbon black reborn: Structure and chemistry for renewable energy harnessing. Carbon, v. 162, p. 604–649, 2020. DOI: 10.1016/j.carbon.2020.02.058",
+                    "SKIPPER, Lynda Karen; BARON, Mark; SANCHO, Natalia; ALKASEEM, Mohammad. The technical examination of nineteenth-century artists' pigments from John Opie's paintbox. Studies in Conservation, v. 70, n. 1, p. 37–50, 2025. DOI: 10.1080/00393630.2024.2325841",
+                    "MUSEUM OF FINE ARTS, BOSTON. Bone black. CAMEO: Conservation and Art Materials Encyclopedia Online, [s. d.]. Disponível em: https://cameo.mfa.org/wiki/Bone_black. Acesso em: 6 set. 2026.",
+                    "MUSEUM OF FINE ARTS, BOSTON. Ivory black. CAMEO: Conservation and Art Materials Encyclopedia Online, [s. d.]. Disponível em: https://cameo.mfa.org/wiki/Ivory_black. Acesso em: 6 set. 2026.",
+                    "ROYAL SOCIETY OF CHEMISTRY. Periodic Table. London: Royal Society of Chemistry. Disponível em: https://periodic-table.rsc.org/."
+                ],
+                molecule_filename="bone_black.sdf"
             ),
             ChemicalCompound(
-                name="Lake Red", 
-                formula="C₁₇H₁₃ClN₂O₄S", 
-                description="Pigmento orgânico sintético de tom vermelho vibrante. Faz parte da família dos corantes azóicos fixados em uma base mineral insolúvel, muito popular na pintura comercial e artística do século XX por sua intensidade cromática.",
+                name="Red Lake, provável Alizarina",
+                formula="C₁₄H₈O₄ (Fórmula Representativa)",
+                structure="Pigmento orgânico do tipo laca (lake pigment), formado pela precipitação ou adsorção de um corante orgânico solúvel sobre um substrato inorgânico sólido e insolúvel. O substrato pode conter alumina hidratada, hidróxido de alumínio, sais de alumínio (Al³⁺), giz, gesso, argila, sulfato de bário ou óxido de zinco. A Alizarina (1,2-di-hidroxiantraquinona) pertence à família das antraquinonas, apresentando anéis aromáticos interligados, grupos carbonila e hidroxilas (-OH) que formam complexos com cátions metálicos como o Al(III).",
                 color_hex="#9F3543",
-                structure="Orgânico Sintético (Corante Azóico Precipitado)",
-                absorption_edge_nm=600,
+                history="Extraído historicamente de fontes vegetais (garança/Rubia tinctorum, pau-brasil) ou animais (cochonilha, kermes). Com a patente da síntese da alizarina em 1868, surgiram as versões sintéticas no final do século XIX.",
+                color_explanation="Os elétrons conjugados dos anéis da antraquinona e seus complexos metálicos absorvem comprimentos de onda específicos da luz visível, refletindo a faixa do vermelho.",
+                curiosities=[
+                    "É utilizado para criar tons vermelhos profundos e luminosos em vestimentas, sendo aplicado em camadas finas.",
+                    "Seu processo de fabricação converte um corante originalmente solúvel em um pigmento sólido praticamente insolúvel."
+                ],
+                references=[
+                    "ACETO, Maurizio. Pigments: the palette of organic colourants in wall paintings. Archaeological and Anthropological Sciences, v. 13, art. 159, 2021. DOI: 10.1007/s12520-021-01392-3.",
+                    "GRAZIA, Chiara et al. Photophysical properties of alizarin and purpurin Al(III) complexes in solution and in solid state. Photochemical & Photobiological Sciences, v. 10, n. 7, p. 1249–1254, 2011. DOI: 10.1039/C1PP05039G.",
+                    "KIRBY, Jo; WHITE, Raymond. The identification of red lake pigment dyestuffs and a discussion of their use. National Gallery Technical Bulletin, v. 17, p. 56–80, 1996.",
+                    "KIRBY, Jo; SPRING, Marika; HIGGITT, Catherine. The technology of red lake pigment manufacture: study of the dyestuff substrate. National Gallery Technical Bulletin, v. 26, p. 71–87, 2005.",
+                    "KIRBY, Jo; SPRING, Marika; HIGGITT, Catherine. The technology of eighteenth- and nineteenth-century red lake pigments. National Gallery Technical Bulletin, v. 28, p. 69–87, 2007.",
+                    "ROYAL SOCIETY OF CHEMISTRY. Periodic table. London: Royal Society of Chemistry, [s. d.]. Acesso em: 5 set. 2026.",
+                    "STRIOVA, J. et al. Surface-enhanced Raman spectroscopy for madder lake detection in painting layers. The European Physical Journal Plus, 2023.",
+                    "VEIGA, Tiago et al. A first approach to the study of Winsor & Newton's 19th-century manufacture of madder red lake pigments. Heritage, v. 6, n. 4, art. 192, 2023."
+                ],
                 molecule_filename="lake_red.cif"
             ),
             ChemicalCompound(
-                name="Amarelo de Cádmio", 
-                formula="CdS", 
-                description="Baseado em sulfeto de cádmio, este pigmento brilhante revolucionou a paleta dos artistas a partir do século XIX. Oferece um amarelo caloroso, extremamente saturado e com grande resistência à luz.",
+                name="Amarelo de Cádmio",
+                formula="CdS",
+                structure="Pigmento inorgânico (sal/composto inorgânico semicondutor) de caráter misto (contribuição iônica e covalente), com transferência de carga do Cádmio (Cd²⁺) para o Enxofre (S²⁻). Ocorre na natureza principalmente em duas formas polimórficas cristalinas: a greenockita (estrutura hexagonal / wurtzita) e a hawleyita (estrutura cúbica / blenda de zinco).",
                 color_hex="#FFF600",
-                structure="Inorgânico Covalente (Semicondutor Cristalino)",
-                absorption_edge_nm=520,
+                history="O elemento cádmio foi descoberto em 1817 por Friedrich Stromeyer, com a síntese do CdS descrita por Gay-Lussac em 1818 e sua comercialização iniciada em meados da década de 1840. Surgiu como uma alternativa vibrante e não tóxica ao \"Amarelo de Nápoles\" (antimoniato de chumbo). Foi amplamente adotado por artistas impressionistas e pós-impressionistas, como Vincent van Gogh, Henri Matisse, Edvard Munch e James Ensor.",
+                color_explanation="O CdS é um semicondutor com uma energia de banda proibida (band gap) de aproximadamente 2,42eV. Quando a luz incide sobre o pigmento, os elétrons absorvem energia e saltam da banda de valência para a banda de condução. Os comprimentos de onda não absorvidos (faixa do amarelo ao alaranjado) são então refletidos até os nossos olhos.",
+                curiosities=[
+                    "Sofre um processo rápido de fotodegradação e oxidação na presença de luz UV/azul e umidade, formando compostos esbranquiçados (como carbonato, sulfato e oxalato de cádmio), o que provoca clareamento, lascamento e esfarelamento em pinturas onde foi utilizado.",
+                    "Tem uso tecnológico devido a sua alta fotoatividade e propriedade semicondutora, sendo empregado em fotorresistores e na fabricação de células solares fotovoltaicas."
+                ],
+                references=[
+                    "PINHEIRO, Bruna Duailibe Ferreira; BEZERRA, Cícero Wellington Brito. A Química na arte: composição, reações e o desenvolvimento de materiais artísticos. Mens Agitat, v. 17, p. 66-81, 2022.",
+                    "VOLPE, André Luis Della. Pigmentos inorgânicos como tema para interdisciplinaridade e contextualização no ensino de química. 2018. 272 f. Dissertação (Mestrado em Ensino de Química) – Universidade Federal de São Carlos, São Carlos, 2018.",
+                    "SCHWARTZ, Michael O. Cadmium in zinc deposits: economic geology of a polluting element. International Geology Review, v. 42, n. 5, p. 445–469, 2000. DOI: 10.1080/00206810009465091.",
+                    "GABBY, J. L. Toxicity of cadmium sulfide and cadmium sulfoselenide pigments. Archives of Industrial Hygiene and Occupational Medicine, v. 1, n. 6, p. 677–684, 1950. PMID: 15433510.",
+                    "VARMAZYARI, Atefeh et al. Cadmium sulfide-induced toxicity in the cortex and cerebellum: in vitro and in vivo studies. Toxicology Reports, v. 7, p. 637–648, 2020. DOI: 10.1016/j.toxrep.2020.04.011.",
+                    "PFAFF, Gerhard. The world of inorganic pigments. ChemTexts, v. 8, art. 15, 2022. DOI: https://doi.org/10.1007/s40828-022-00166-1",
+                    "HOLLEMAN, A. F. A textbook of inorganic chemistry. New York: John Wiley and Sons, 1905.",
+                    "PING, Zhou; ZHIFENG, Liu; XINQIANG, Wang; MU, Zhou; CHENGHUA, Hu; ZHOU, Zheng; JINGHE, Wu. First-principle study of phase stability, electronic structure and thermodynamic properties of cadmium sulfide under high pressure. Journal of Physics and Chemistry of Solids, v. 75, p. 662-669, 2014. Disponível em: https://doi.org/10.1016/j.jpcs.2014.01.021. Acesso em: 2 jul. 2026.",
+                    "CARRINO, Thais Andressa et al. Das Artes Visuais às Geociências: uma biblioteca espectral de pigmentos sintéticos e minerais para ensino multi e interdisciplinar. Terrae Didatica, v. 21, n. 00, p. e025026-e025026, 2025.",
+                    "MALIK, M. A. Compound Semiconductors: Chalcogenides. In: Comprehensive Inorganic Chemistry II. 2013. p. 177–210. DOI: 10.1016/B978-0-08-097774-4.00411-3.",
+                    "MELO, T. F. Obtenção de uma célula solar fotovoltaica baseada em CdS e TiO₂ fotossensibilizada com corante em substrato de vidro com camada condutora. 2014. Dissertação (Mestrado em Engenharia Mecânica) – Centro de Tecnologia, Departamento de Engenharia Mecânica e de Produção, Universidade Federal do Ceará, Fortaleza, 2014.",
+                    "EDOSSA, Teshome Gerbaba; WOLDEMARIAM, Menberu Mengasha. Electronic, structural and optical properties of cadmium sulfide (CdS) with zinc blende and wurtzite structures using density functional theory. Advances in Condensed Matter Physics, 2020, artigo 4693654, 8 p., 2020. Disponível em: https://doi.org/10.1155/2020/4693654.",
+                    "OJEDA DURÁN, Esteban. Estudio y desarrollo de películas de Cu₂ZnSnS₄ obtenidas por sputtering para su posible aplicación en dispositivos fotovoltáicos. 2020. Tese (Doutorado em Dispositivos Semiconductores) – Instituto de Ciencias, Centro de Investigaciones en Dispositivos Semiconductores, Benemérita Universidad Autónoma de Puebla, Puebla, 2020.",
+                    "WIBERG, E.; HOLLEMAN, A. F. Inorganic Chemistry. Amsterdam: Elsevier, 2001.",
+                    "PISU, Francesca A. et al. Cadmium yellow pigments in oil paintings: Optical degradation studies utilizing 3D fluorescence mapping supported by Raman spectroscopy and colorimetry. Heritage, v. 7, n. 5, p. 2426-2443, 2024."
+                ],
                 molecule_filename="cadmium_yellow.cif"
             ),
             ChemicalCompound(
-                name="Carbonato de Cálcio", 
-                formula="CaCO₃", 
-                description="Mineral abundante e de baixo custo, amplamente utilizado como pigmento branco de carga ou opacificante. Confere textura, corpo e alvura a tintas, papéis e plásticos.",
+                name="Carbonato de Cálcio",
+                formula="CaCO₃",
+                structure="Sal inorgânico (Pigmento inorgânico branco), sendo adotada na caracterização do pigmento como sua principal forma mineral a calcita (sistema cristalino trigonal / romboédrico). No cristal de calcita, os cátions Ca²⁺ ocupam posições coordenadas por seis oxigênios (octaedros), enquanto os grupos carbonato (CO₃²⁻) formam arranjos planares com a carga negativa deslocalizada entre os três átomos de oxigênio.",
                 color_hex="#EAE6DF",
-                structure="Inorgânico Iônico (Mineral Carbonato)",
-                absorption_edge_nm=400,
-                molecule_filename="calcium_carbonate.sdf"
+                history="É considerado provavelmente o pigmento branco mais antigo do mundo, utilizado desde períodos pré-históricos e na antiguidade a partir de fontes minerais (calcário, giz, mármore) e fontes biogênicas (conchas de ostras, corais e cascas de ovos). Devido ao seu limitado poder de cobertura em meios oleosos, foi utilizado principalmente na preparação de fundos para pintura (gesso) e em afrescos.",
+                color_explanation="Diferente de pigmentos coloridos que absorvem comprimentos de onda específicos, o carbonato de cálcio promove um intenso espalhamento da luz visível. As partículas desviam a luz visível em múltiplas direções sem absorção seletiva, fazendo com que a luz refletida retorne integralmente aos olhos e seja percebida como branca.",
+                curiosities=[
+                    "Carbonato de cálcio (CaCO₃) é o composto químico em sí, mas pode assumir forma de mineral cristalino (calcita), rocha sedimentar (calcário) e giz, sendo uma forma porosa de calcário rica em microfósseis de calcita.",
+                    "É amplamente empregado na indústria moderna como carga e agente de preenchimento em tintas, plásticos, papéis e materiais de construção (cimento e cal)."
+                ],
+                references=[
+                    "PALAMARA, E. et al. Towards building a Cathodoluminescence (CL) database for pigments: characterization of white pigments. npj Heritage Science, 2021.",
+                    "JANOVEC, Jozef; DOLADO, Jorge S.; AYUELA, Andrés. Optical and excitonic properties of calcite CaCO₃. Journal of Materials Chemistry C, v. 13, n. 12, p. 6267–6276, 2025. DOI: 10.1039/D4TC04921G.",
+                    "SIDDALL, Ruth. Mineral pigments in archaeology: their analysis and the range of available materials. Minerals, Basel, v. 8, n. 5, art. 201, 2018. DOI: 10.3390/min8050201.",
+                    "ROY, Ashok (ed.). Artists' Pigments: A Handbook of Their History and Characteristics. Volume 2. Washington: National Gallery of Art, 1993.",
+                    "GETTENS, Rutherford J.; FITZHUGH, Elisabeth West; FELLER, Robert L. Calcium carbonate whites. In: ROY, Ashok (ed.). Artists' Pigments: A Handbook of Their History and Characteristics. Washington, D.C.: National Gallery of Art, 1993. v. 2, p. 203–226.",
+                    "ELERT, Kerstin; HERRERA, Agustin; CARDELL, Carolina. Pigment-binder interactions in calcium-based tempera paints. Dyes and Pigments, v. 148, p. 236-248, 2018.",
+                    "ROYAL SOCIETY OF CHEMISTRY. Periodic Table. London: Royal Society of Chemistry. Disponível em: https://periodic-table.rsc.org/."
+                ],
+                molecule_filename="calcium_carbonate.cif"
             ),
-            # Guessed pigments
+            # Unidentified pigments
             ChemicalCompound(
-                name="Terra Verde", 
-                formula="K [ (Al,Fe 3+ ),(Fe 2+ ,Mg)](AlSi 3 ,Si 4 )O 10 (OH) 2", 
-                description="Pigmento natural de origem mineral (silicatos). Possui um tom verde-oliva suave e transparente, consagrado desde a Idade Média e a Renascença para a criação de subtons de pele e sombras de paisagens rústicas.",
+                name="Desconhecido (verde)",
+                formula="",
+                structure="",
                 color_hex="#41472F",
-                structure="Inorgânico (Silicato Complexo / Filossilicato)",
-                absorption_edge_nm=500,
+                history=None,
+                color_explanation=None,
+                curiosities=None,
+                references=None,
                 molecule_filename=None
-            ), 
+            ),
             ChemicalCompound(
-                name="Umbra Natural", 
-                formula="SiO₂ + Al₂O₃ + Fe₂O₃ + Fe₃O₄ + H₂O", 
-                description="Uma argila natural rica em óxidos de ferro e manganês. Fornece um tom castanho (marrom) escuro ligeiramente esverdeado. É amplamente apreciada por sua secagem rápida e versatilidade na pintura a óleo.",
+                name="Desconhecido (marrom)",
+                formula="",
+                structure="",
                 color_hex="#635147",
-                structure="Inorgânico (Mistura de Óxidos e Argilominerais)",
-                absorption_edge_nm=550,
+                history=None,
+                color_explanation=None,
+                curiosities=None,
+                references=None,
                 molecule_filename=None
             )
         ]
+
         db.session.add_all(compounds)
         db.session.flush()
 
