@@ -13,12 +13,28 @@
 
         window.speechSynthesis.cancel();
 
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'pt-BR';
-        utterance.rate = 1;
-        utterance.pitch = 1;
+        const MAX_CHUNK_LENGTH = 200;
+        const sentences = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
 
-        window.speechSynthesis.speak(utterance);
+        const chunks = [];
+        let current = '';
+        sentences.forEach(sentence => {
+            if ((current + sentence).length > MAX_CHUNK_LENGTH && current) {
+                chunks.push(current);
+                current = sentence;
+            } else {
+                current += sentence;
+            }
+        });
+        if (current) chunks.push(current);
+
+        chunks.forEach(chunk => {
+            const utterance = new SpeechSynthesisUtterance(chunk.trim());
+            utterance.lang = 'pt-BR';
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
+        });
     }
 
     function stopSpeaking() {

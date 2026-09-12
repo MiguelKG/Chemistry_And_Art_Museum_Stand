@@ -95,6 +95,12 @@ body {
     gap: var(--default-gap);
 }
 
+#pigment-references-label,
+#molecule-references-label,
+#pigment-curiosities-label {
+    display: none;
+}
+
 #molecule-view-button {
     display: none;
     align-self: center;
