@@ -10,7 +10,7 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/artist_dialog.css') }}">
     </head>
     <body>
-        <button id="a11y-toggle-button">🔇 Áudio</button>
+        <button id="a11y-toggle-button" data-tts data-tts-alt="Ativar modo de acessibilidade">🔇 Áudio</button>
         <button id="info-expand-button" data-tts data-tts-alt="Botão expandir painel">⛶</button>
         <div id="body-container">
             <div class="camera-container">
@@ -36,7 +36,7 @@
         <dialog id="molecule-dialog">
             <div class="molecule-dialog-header">
                 <span id="molecule-dialog-name"></span>
-                <button id="molecule-dialog-close">✕</button>
+                <button id="molecule-dialog-close" data-tts data-tts-alt="Botão de Fechar">✕</button>
             </div>
             <div class="molecule-viewer-wrapper">
                 <molecule-viewer id="molecule-viewer"></molecule-viewer>

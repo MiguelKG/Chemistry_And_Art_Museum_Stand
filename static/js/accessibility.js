@@ -6,9 +6,10 @@
 
     let enabled = localStorage.getItem(STORAGE_KEY) === 'true';
     let lastSpokenPigmentId = null;
+    const a11yButton = document.getElementById('a11y-toggle-button');
 
-    function speak(text) {
-        if (!enabled) return;
+    function speak(text, force = false) {
+        if (!enabled && !force) return;
         if (!('speechSynthesis' in window) || !text) return;
 
         window.speechSynthesis.cancel();
@@ -47,6 +48,24 @@
         return !el.hidden && el.style.display !== 'none';
     }
 
+    function getElementTTSText(node, force = false) {
+        if (!enabled && !force) return '';
+
+        if (!isVisible(node)) return '';
+
+        const altText = node.dataset.ttsAlt;
+
+        if (altText) {
+            return altText.trim();
+        } else if (node.tagName === 'IMG') {
+            if (node.alt && node.alt.trim()) return node.alt.trim();
+        } else {
+            const text = node.textContent.trim();
+            if (text) return text;
+        }
+        return '';
+    }
+
     function readContainer(containerEl) {
         if (!enabled || !containerEl) return;
 
@@ -54,18 +73,8 @@
         const parts = [];
 
         nodes.forEach(node => {
-            if (!isVisible(node)) return;
-
-            const altText = node.dataset.ttsAlt;
-
-            if (altText) {
-                parts.push(altText.trim());
-            } else if (node.tagName === 'IMG') {
-                if (node.alt && node.alt.trim()) parts.push(node.alt.trim());
-            } else {
-                const text = node.textContent.trim();
-                if (text) parts.push(text);
-            }
+            const text = (getElementTTSText(node));
+            if (text) parts.push(text);
         });
 
         speak(parts.join('. '));
@@ -98,10 +107,12 @@
     }
 
     function updateToggleButtonLabel() {
-        const btn = document.getElementById('a11y-toggle-button');
-        if (!btn) return;
-        btn.textContent = enabled ? '🔊 Áudio' : '🔇 Áudio';
-        btn.setAttribute('aria-pressed', String(enabled));
+        if (!a11yButton) return;
+        a11yButton.textContent = enabled ? '🔊 Áudio' : '🔇 Áudio';
+        a11yButton.setAttribute('aria-pressed', String(enabled));
+        
+        const altText = enabled ? 'Desativar modo de texto para fala' : 'Ativar modo de texto para fala';
+        a11yButton.setAttribute('data-tts-alt', altText);
     }
 
     function handlePigmentSelected(e) {
@@ -158,9 +169,8 @@
     document.addEventListener('DOMContentLoaded', () => {
         updateToggleButtonLabel();
 
-        const btn = document.getElementById('a11y-toggle-button');
-        if (btn) {
-            btn.addEventListener('click', toggle);
+        if (a11yButton) {
+            a11yButton.addEventListener('click', toggle);
         }
 
         setupDialogObservers();
@@ -179,4 +189,19 @@
         readPaintingInfo,
         resetPigmentMemory
     };
+
+    const buttonsToRead = document.querySelectorAll('button:not(#a11y-toggle-button)');
+
+    buttonsToRead.forEach(button => {
+        if (!button) return;
+
+        button.addEventListener('mouseenter', () => {
+            speak(getElementTTSText(button));
+        });
+    });
+
+    a11yButton.addEventListener('mouseenter', () => {
+        speak(getElementTTSText(a11yButton, true), true);
+    });
+
 })();
