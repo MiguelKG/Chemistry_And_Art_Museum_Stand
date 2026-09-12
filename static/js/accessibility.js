@@ -132,7 +132,13 @@
             // close dialog
             dialog.addEventListener('close', () => {
                 stopSpeaking();
-                readPaintingInfo();
+                Accessibility.resetPigmentMemory();
+                
+                if (dialog.id === 'molecule-dialog' && document.body.classList.contains('info-expanded')) {
+                    readContainer(document.querySelector('.info-container'));
+                } else {
+                    readPaintingInfo();
+                }
             });
 
             // open dialog

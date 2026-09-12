@@ -11,17 +11,16 @@
     </head>
     <body>
         <button id="a11y-toggle-button">🔇 Áudio</button>
-        <div class="body-container">
+        <button id="info-expand-button" data-tts data-tts-alt="Botão expandir painel">⛶</button>
+        <div id="body-container">
             <div class="camera-container">
                 <canvas class="camera-view" id="analysis-canvas"></canvas>
             </div>
             <div class="info-container">
-                <div class="info-container-header">
-                    <div id="pigment-color"></div>
-                    <span id="pigment-name" data-tts>Toque em algum lugar da obra de arte para começar.</span>
-                </div>
+                <span id="pigment-name" data-tts>Toque em algum lugar da obra de arte para começar.</span>
                 <span id="pigment-formula"></span>
-                <button id="molecule-view-button" data-tts data-tts-alt="Botão Ver Molécula 3D">Ver Molécula 3D</button>
+                <button id="molecule-view-button"
+                    data-tts data-tts-alt="Botão ver molécula 3D">Ver Molécula 3D</button>
                 <span id="pigment-history" data-tts></span>
                 <span id="pigment-structure" data-tts></span>
                 <span id="pigment-color-explanation" data-tts></span>

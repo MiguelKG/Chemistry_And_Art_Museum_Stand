@@ -28,7 +28,9 @@ let currentPaintingId = null;
 let cachedPigments = [];
 let currentPaintingArtist = null;
 
-const pigmentColorDiv = document.getElementById("pigment-color");
+const infoExpandButton = document.getElementById("info-expand-button")
+
+const infoContainer = document.querySelector(".info-container");
 const pigmentNameSpan = document.getElementById("pigment-name");
 const pigmentFormulaSpan = document.getElementById("pigment-formula");
 const pigmentHistorySpan = document.getElementById("pigment-history");
@@ -57,6 +59,21 @@ const ARTIST_SIGNATURE_COLOR = '#ff00ff'; // Color of artist easter egg
 
 let lastValidPolygonTime = 0;
 const POLYGON_TIMEOUT_MS = 2000;
+
+infoExpandButton.addEventListener('click', () => {
+    const isExpanded = document.body.classList.toggle('info-expanded');
+
+    if (isExpanded) {
+        infoExpandButton.textContent = '→';
+        infoExpandButton.setAttribute('data-tts-alt', 'Botão recolher painel');
+        Accessibility.readContainer(document.querySelector('.info-container'));
+    } else {
+        infoExpandButton.textContent = '⛶';
+        infoExpandButton.setAttribute('data-tts-alt', 'Botão expandir painel');
+        Accessibility.resetPigmentMemory();
+        Accessibility.readPaintingInfo();
+    }
+});
 
 document.addEventListener('molecule-open', () => {
     video.pause();
@@ -334,11 +351,10 @@ function updateTouch(event) {
     if (match && match.compound) {
         const comp = match.compound;
 
-        pigmentColorDiv.style.display = 'block';
         moleculeViewerButton.style.display = 'block';
 
         pigmentNameSpan.textContent = comp.name;
-        pigmentColorDiv.style.backgroundColor = comp.color_hex;
+        infoContainer.style.borderTop = "var(--default-gap) solid " + comp.color_hex;
         pigmentFormulaSpan.textContent = comp.formula;
         pigmentHistorySpan.innerHTML = comp.history ? ("<b>Contexto Histórico</b>: " + comp.history) : "";
         pigmentStructureSpan.innerHTML = comp.structure ? ("<b>Estrutura</b>: " + comp.structure) : "";
@@ -528,7 +544,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const welcomeDialogButton = document.getElementById("welcome-dialog-button");
     welcomeDialog.showModal();
 
-    welcomeDialogButton.addEventListener("click", async () => {
+    welcomeDialogButton.addEventListener("click", () => {
+        welcomeDialog.close();
+    });
+
+    welcomeDialog.addEventListener("close", async () => {
         welcomeDialog.close();
         welcomeDismissed = true;
 
