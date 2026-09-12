@@ -196,6 +196,11 @@ document.addEventListener('DOMContentLoaded', () => {
             item.innerHTML = `<span class="molecule-label-fullname">${fullName}</span> <span class="molecule-label-symbol">(${element})</span>`;
             labelDiv.appendChild(item);
         });
+
+        const names = e.detail.label.map(({ element }) => ELEMENT_NAMES[element] || element);
+        if (names.length && window.Accessibility) {
+            window.Accessibility.speak("Modelo 3D de uma molécula formada por átomos de " + names.join(", ") + ".");
+        }
     });
 });
 
