@@ -27,11 +27,13 @@ def seed_database():
             ChemicalCompound(
                 name="Nenhuma",
                 formula="",
-                structure="Nenhum",
+                structure=None,
                 color_hex="#000000",
-                history=None,
-                color_explanation="Não há pigmento aqui...",
+                history="Não há pigmento aqui",
+                color_explanation=None,
                 curiosities=None,
+                references=None,
+                molecule_references=None,
                 molecule_filename=None
             ),
             ChemicalCompound(
@@ -52,6 +54,10 @@ def seed_database():
                     "MUSEUM OF FINE ARTS, BOSTON. Bone black. CAMEO: Conservation and Art Materials Encyclopedia Online, [s. d.]. Disponível em: https://cameo.mfa.org/wiki/Bone_black. Acesso em: 6 set. 2026.",
                     "MUSEUM OF FINE ARTS, BOSTON. Ivory black. CAMEO: Conservation and Art Materials Encyclopedia Online, [s. d.]. Disponível em: https://cameo.mfa.org/wiki/Ivory_black. Acesso em: 6 set. 2026.",
                     "ROYAL SOCIETY OF CHEMISTRY. Periodic Table. London: Royal Society of Chemistry. Disponível em: https://periodic-table.rsc.org/."
+                ],
+                molecule_references=[
+                    "Kim, S., Chen, J., Cheng, T., Gindulyte, A., He, J., He, S., Li, Q., Shoemaker, B. A., Thiessen, P. A., Yu, B., Zaslavsky, L., Zhang, J., & Bolton, E. E. (2025). PubChem 2025 update. Nucleic Acids Res., 53(D1), D1516–D1525. https://doi.org/10.1093/nar/gkae1059",
+                    "National Center for Biotechnology Information (2026). PubChem Compound Summary for CID 172866199, Carbon Black. Retrieved September 11, 2026 from https://pubchem.ncbi.nlm.nih.gov/compound/172866199.",
                 ],
                 molecule_filename="bone_black.sdf"
             ),
@@ -75,6 +81,10 @@ def seed_database():
                     "ROYAL SOCIETY OF CHEMISTRY. Periodic table. London: Royal Society of Chemistry, [s. d.]. Acesso em: 5 set. 2026.",
                     "STRIOVA, J. et al. Surface-enhanced Raman spectroscopy for madder lake detection in painting layers. The European Physical Journal Plus, 2023.",
                     "VEIGA, Tiago et al. A first approach to the study of Winsor & Newton's 19th-century manufacture of madder red lake pigments. Heritage, v. 6, n. 4, art. 192, 2023."
+                ],
+                molecule_references=[
+                    "Horton, M.K., Huck, P., Yang, R.X. et al. Accelerated data-driven materials science with the Materials Project. Nat. Mater. 24, 1522–1532 (2025). https://doi.org/10.1038/s41563-025-02272-0",
+                    "Anubhav Jain, Shyue Ping Ong, Geoffroy Hautier, Wei Chen, William Davidson Richards, Stephen Dacek, Shreyas Cholia, Dan Gunter, David Skinner, Gerbrand Ceder, Kristin A. Persson; Commentary: The Materials Project: A materials genome approach to accelerating materials innovation. APL Mater. 1 July 2013; 1 (1): 011002. https://doi.org/10.1063/1.4812323"
                 ],
                 molecule_filename="lake_red.cif"
             ),
@@ -106,6 +116,10 @@ def seed_database():
                     "WIBERG, E.; HOLLEMAN, A. F. Inorganic Chemistry. Amsterdam: Elsevier, 2001.",
                     "PISU, Francesca A. et al. Cadmium yellow pigments in oil paintings: Optical degradation studies utilizing 3D fluorescence mapping supported by Raman spectroscopy and colorimetry. Heritage, v. 7, n. 5, p. 2426-2443, 2024."
                 ],
+                molecule_references=[
+                    "Horton, M.K., Huck, P., Yang, R.X. et al. Accelerated data-driven materials science with the Materials Project. Nat. Mater. 24, 1522–1532 (2025). https://doi.org/10.1038/s41563-025-02272-0",
+                    "Anubhav Jain, Shyue Ping Ong, Geoffroy Hautier, Wei Chen, William Davidson Richards, Stephen Dacek, Shreyas Cholia, Dan Gunter, David Skinner, Gerbrand Ceder, Kristin A. Persson; Commentary: The Materials Project: A materials genome approach to accelerating materials innovation. APL Mater. 1 July 2013; 1 (1): 011002. https://doi.org/10.1063/1.4812323"
+                ],
                 molecule_filename="cadmium_yellow.cif"
             ),
             ChemicalCompound(
@@ -128,6 +142,10 @@ def seed_database():
                     "ELERT, Kerstin; HERRERA, Agustin; CARDELL, Carolina. Pigment-binder interactions in calcium-based tempera paints. Dyes and Pigments, v. 148, p. 236-248, 2018.",
                     "ROYAL SOCIETY OF CHEMISTRY. Periodic Table. London: Royal Society of Chemistry. Disponível em: https://periodic-table.rsc.org/."
                 ],
+                molecule_references=[
+                    "Horton, M.K., Huck, P., Yang, R.X. et al. Accelerated data-driven materials science with the Materials Project. Nat. Mater. 24, 1522–1532 (2025). https://doi.org/10.1038/s41563-025-02272-0",
+                    "Anubhav Jain, Shyue Ping Ong, Geoffroy Hautier, Wei Chen, William Davidson Richards, Stephen Dacek, Shreyas Cholia, Dan Gunter, David Skinner, Gerbrand Ceder, Kristin A. Persson; Commentary: The Materials Project: A materials genome approach to accelerating materials innovation. APL Mater. 1 July 2013; 1 (1): 011002. https://doi.org/10.1063/1.4812323"
+                ],
                 molecule_filename="calcium_carbonate.cif"
             ),
             # Unidentified pigments
@@ -140,6 +158,7 @@ def seed_database():
                 color_explanation=None,
                 curiosities=None,
                 references=None,
+                molecule_references=None,
                 molecule_filename=None
             ),
             ChemicalCompound(
@@ -151,6 +170,7 @@ def seed_database():
                 color_explanation=None,
                 curiosities=None,
                 references=None,
+                molecule_references=None,
                 molecule_filename=None
             )
         ]

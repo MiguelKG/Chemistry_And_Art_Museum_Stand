@@ -38,6 +38,8 @@ const pigmentCuriositiesLabel = document.getElementById("pigment-curiosities-lab
 const pigmentCuriositiesUl = document.getElementById("pigment-curiosities");
 const pigmentReferencesLabel = document.getElementById("pigment-references-label");
 const pigmentReferencesUl = document.getElementById("pigment-references");
+const moleculeReferencesLabel = document.getElementById("molecule-references-label");
+const moleculeReferencesUl = document.getElementById("molecule-references");
 
 const moleculeViewerButton = document.getElementById("molecule-view-button");
 
@@ -359,9 +361,20 @@ function updateTouch(event) {
         pigmentReferencesLabel.style.display = references.length ? 'block' : 'none';
         references.forEach(item => {
             const li = document.createElement('li');
-            li.innerHTML = "<b>" + item + "</b>";
+            li.textContent = item;
             li.setAttribute('data-tts', '');
             pigmentReferencesUl.appendChild(li);
+        });
+
+        // Add molecule references to HTML
+        moleculeReferencesUl.innerHTML = '';
+        const moleculeReferences = comp.molecule_references || [];
+        moleculeReferencesLabel.style.display = references.length ? 'block' : 'none';
+        moleculeReferences.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            li.setAttribute('data-tts', '');
+            moleculeReferencesUl.appendChild(li);
         });
 
         if (comp.molecule_filename) {
