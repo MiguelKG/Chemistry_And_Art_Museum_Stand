@@ -25,20 +25,16 @@
 
     function speak(text, priority = DEFAULT_PRIORITY, force = false) {
 
-        console.log("TESTE PRIORIDADE SP = " + priority);
-
         if (!enabled && !force) return;
         if (!('speechSynthesis' in window) || !text) return;
 
         const now = performance.now();
 
         if (priority < activeSpeakPriority && now < activeSpeakEndTime) {
-            console.log('[speak] BLOQUEADO por prioridade', { text: text.slice(0, 30), priority, activeSpeakPriority, now, activeSpeakEndTime });
             return;
         }
 
         const wasSpeaking = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-        console.log('[speak] chamando', { text: text.slice(0, 30), priority, wasSpeaking, speaking: window.speechSynthesis.speaking, pending: window.speechSynthesis.pending });
         window.speechSynthesis.cancel();
         clearTimeout(speakDelayTimer);
 
@@ -66,9 +62,6 @@
                 utterance.lang = 'pt-BR';
                 utterance.rate = 1;
                 utterance.pitch = 1;
-                utterance.onstart = () => console.log('[speak] utterance INICIOU', i, chunk.slice(0, 30), performance.now());
-                utterance.onerror = (e) => console.log('[speak] utterance ERRO', i, chunk.slice(0, 30), e.error);
-                utterance.onend = () => console.log('[speak] utterance TERMINOU', i, chunk.slice(0, 30));
                 window.speechSynthesis.speak(utterance);
             });
         };
@@ -120,7 +113,6 @@
             if (text) parts.push(text);
         });
 
-        console.log("TESTE PRIORIDADE RC = " + priority);
         speak(parts.join('. '), priority, force);
     }
 
@@ -138,8 +130,6 @@
         }
 
         const el = findRegion(regionName);
-
-        console.log("TESTE PRIORIDADE AR = " + (SPEAK_PRIORITY[regionName] ?? DEFAULT_PRIORITY));
         if (el) readContainer(el, SPEAK_PRIORITY[regionName] ?? DEFAULT_PRIORITY);
     }
 
@@ -275,6 +265,15 @@
         }, { once: true });
     }
 
+    function setupInfoPanelAnnouncement() {
+        const infoContainer = document.querySelector('.info-container');
+        if (!infoContainer) return;
+
+        infoContainer.addEventListener('pointerdown', () => {
+            speak('Painel de informações.', DEFAULT_PRIORITY);
+        }, { passive: true });
+    }
+
     // Initialization
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -287,6 +286,7 @@
         setupOrientationWatcher();
         setupButtonHints();
         setupAudioUnlock();
+        setupInfoPanelAnnouncement();
     });
 
     window.Accessibility = {

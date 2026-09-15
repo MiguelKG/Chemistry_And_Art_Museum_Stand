@@ -6,7 +6,6 @@ const maskCanvas = document.getElementById("mask-canvas");
 const maskCtx = maskCanvas.getContext('2d');
 const maskImage = document.getElementById("mask-image");
 
-const paintingInfoDiv = document.getElementById('painting-info');
 const paintingTitleSpan = document.getElementById('painting-title');
 const paintingDescriptionParagraph = document.getElementById('painting-description');
 
@@ -22,7 +21,6 @@ let perspectiveMatrix = null;
 let polygon = [];
 let lastTouchPoint = { x: 0, y: 0, time: 0 };
 let isTouching = false;
-let activeTouch = { x: 0, y: 0 };
 
 let currentPaintingId = null;
 let cachedPigments = [];
@@ -57,10 +55,14 @@ const ACTIVE_PAINTING_POLLING_TIME = 5000 // Time between each check for a new a
 const COLOR_TOLERANCE = 5; // Tolerance for mask hex color match
 const ARTIST_SIGNATURE_COLOR = '#ff00ff'; // Color of artist easter egg
 
+// TTS
 let pigmentDebounceTimer = null;
 let pendingPigmentHex = null;
 let lastRenderedPigmentHex = null;
 const PIGMENT_DEBOUNCE_MS = 100;
+let lastOutOfBoundsSpoken = false;
+let lastNoDetectionSpoken = false;
+//
 
 let lastValidPolygonTime = 0;
 const POLYGON_TIMEOUT_MS = 2000;
@@ -283,6 +285,9 @@ function moveTouch(event) {
 function endTouch() {
     isTouching = false;
     pendingPigmentHex = null;
+
+    lastOutOfBoundsSpoken = false;
+    lastNoDetectionSpoken = false;
 }
 
 function colorDistance(hex1, hex2) {
@@ -305,8 +310,15 @@ function updateTouch(event) {
     const x = touch.clientX - rect.left;
     const y = touch.clientY - rect.top;
 
-    if (!polygon.every(Boolean)) {
+    if (polygon.length !== 4 || !polygon.every(Boolean)) {
         console.log("Quadrilateral incomplete.");
+        clearTimeout(pigmentDebounceTimer);
+        pendingPigmentHex = null;
+
+        if (!lastNoDetectionSpoken) {
+            lastNoDetectionSpoken = true;
+            Accessibility.speak('Nenhuma pintura detectada.', 1);
+        }
         return;
     }
 
@@ -314,11 +326,17 @@ function updateTouch(event) {
         !isPointInsidePolygon(x, y, polygon)
     ) {
         console.log("Click out of bounds");
+        clearTimeout(pigmentDebounceTimer);
+        pendingPigmentHex = null;
+        if (!lastOutOfBoundsSpoken) {
+            lastOutOfBoundsSpoken = true;
+            Accessibility.speak('Toque fora da área da pintura.', 1);
+        }
         return;
     }
 
-    activeTouch.x = x;
-    activeTouch.y = y;
+    lastOutOfBoundsSpoken = false;
+    lastNoDetectionSpoken = false;
 
     lastTouchPoint = {
         x,
@@ -337,6 +355,9 @@ function updateTouch(event) {
     const hexColor = "#" + ((1 << 24) + (color.r << 16) + (color.g << 8) + color.b).toString(16).slice(1);
 
     if (colorDistance(hexColor, ARTIST_SIGNATURE_COLOR) < COLOR_TOLERANCE) {
+        clearTimeout(pigmentDebounceTimer);
+        pendingPigmentHex = null;
+        
         document.getElementById('artist-dialog').showModal();
         Accessibility.setActiveRegion("artist");
         return;
