@@ -17,6 +17,7 @@ body {
     position: fixed;
     top: var(--default-gap);
     left: var(--default-gap);
+    z-index: 999;
 }
 
 .camera-container {
@@ -108,9 +109,26 @@ body {
     margin-top: auto;
 }
 
+#welcome-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 997;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(6px);
+}
+
 #welcome-dialog {
-    display: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 998;
+    gap: 30px;
     width: 100%;
+    height: fit-content;
     padding: var(--default-gap);
     max-width: 700px;
     background-color: var(--menu-background-color);
@@ -118,14 +136,7 @@ body {
     border-radius: var(--default-border-radius);
     margin: auto;
     box-shadow: 10px 10px 1em rgb(0, 0, 0, 0.7);
-}
-
-#welcome-dialog[open] {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    gap: 30px;
+    backdrop-filter: blur(10px);
 }
 
 #welcome-dialog-button {
@@ -139,6 +150,19 @@ body {
     justify-content: center;
     align-items: center;
     text-align: center;
+    z-index: 999;
+}
+
+#loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: var(--background-color);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.3em;
+    text-align: center;
 }
 
 @media (orientation: portrait) {
@@ -148,7 +172,11 @@ body {
     .portrait-warning {
         display: flex;
     }
-    dialog {
+    #info-expand-button {
+        display: none;
+    }
+    dialog,
+    #welcome-dialog {
         display: none !important;
     }
 }

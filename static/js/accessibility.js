@@ -2,17 +2,48 @@
     'use strict';
 
     const STORAGE_KEY = 'a11y-tts-enabled';
-    const PAINTING_INFO_ID = 'painting-info';
 
     let enabled = localStorage.getItem(STORAGE_KEY) === 'true';
-    let lastSpokenPigmentId = null;
+    let activeRegion = null;
     const a11yButton = document.getElementById('a11y-toggle-button');
 
-    function speak(text, force = false) {
+    const SPEAK_PRIORITY = {
+        pigment: 2,
+        painting: 2,
+        molecule: 3,
+        artist: 3,
+        portrait: 4,
+        welcome: 1,
+        loading: 1
+    };
+    const DEFAULT_PRIORITY = 1;
+
+    let speakDelayTimer = null;
+    let activeSpeakPriority = 0;
+    let activeSpeakEndTime = 0;
+    const MIN_SPEAK_HOLD_MS = 1000;
+
+    function speak(text, priority = DEFAULT_PRIORITY, force = false) {
+
+        console.log("TESTE PRIORIDADE SP = " + priority);
+
         if (!enabled && !force) return;
         if (!('speechSynthesis' in window) || !text) return;
 
+        const now = performance.now();
+
+        if (priority < activeSpeakPriority && now < activeSpeakEndTime) {
+            console.log('[speak] BLOQUEADO por prioridade', { text: text.slice(0, 30), priority, activeSpeakPriority, now, activeSpeakEndTime });
+            return;
+        }
+
+        const wasSpeaking = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+        console.log('[speak] chamando', { text: text.slice(0, 30), priority, wasSpeaking, speaking: window.speechSynthesis.speaking, pending: window.speechSynthesis.pending });
         window.speechSynthesis.cancel();
+        clearTimeout(speakDelayTimer);
+
+        activeSpeakPriority = priority;
+        activeSpeakEndTime = now + MIN_SPEAK_HOLD_MS;
 
         const MAX_CHUNK_LENGTH = 200;
         const sentences = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
@@ -29,13 +60,24 @@
         });
         if (current) chunks.push(current);
 
-        chunks.forEach(chunk => {
-            const utterance = new SpeechSynthesisUtterance(chunk.trim());
-            utterance.lang = 'pt-BR';
-            utterance.rate = 1;
-            utterance.pitch = 1;
-            window.speechSynthesis.speak(utterance);
-        });
+        const enqueue = () => {
+            chunks.forEach((chunk, i) => {
+                const utterance = new SpeechSynthesisUtterance(chunk.trim());
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1;
+                utterance.pitch = 1;
+                utterance.onstart = () => console.log('[speak] utterance INICIOU', i, chunk.slice(0, 30), performance.now());
+                utterance.onerror = (e) => console.log('[speak] utterance ERRO', i, chunk.slice(0, 30), e.error);
+                utterance.onend = () => console.log('[speak] utterance TERMINOU', i, chunk.slice(0, 30));
+                window.speechSynthesis.speak(utterance);
+            });
+        };
+
+        if (wasSpeaking) {
+            speakDelayTimer = setTimeout(enqueue, 50);
+        } else {
+            enqueue();
+        }
     }
 
     function stopSpeaking() {
@@ -50,7 +92,6 @@
 
     function getElementTTSText(node, force = false) {
         if (!enabled && !force) return '';
-
         if (!isVisible(node)) return '';
 
         const altText = node.dataset.ttsAlt;
@@ -66,22 +107,44 @@
         return '';
     }
 
-    function readContainer(containerEl) {
+    function readContainer(containerEl, priority = DEFAULT_PRIORITY, force = false) {
         if (!enabled || !containerEl) return;
 
-        const nodes = containerEl.querySelectorAll('[data-tts]');
-        const parts = [];
+        const nodes = containerEl.matches('[data-tts]')
+            ? [containerEl, ...containerEl.querySelectorAll('[data-tts]')]
+            : containerEl.querySelectorAll('[data-tts]');
 
+        const parts = [];
         nodes.forEach(node => {
-            const text = (getElementTTSText(node));
+            const text = getElementTTSText(node);
             if (text) parts.push(text);
         });
 
-        speak(parts.join('. '));
+        console.log("TESTE PRIORIDADE RC = " + priority);
+        speak(parts.join('. '), priority, force);
     }
 
-    function readPaintingInfo() {
-        readContainer(document.getElementById(PAINTING_INFO_ID));
+    // State machine for what is currently on screen
+    function findRegion(regionName) {
+        return document.querySelector(`[data-a11y-region="${regionName}"]`);
+    }
+
+    function setActiveRegion(regionName) {
+        activeRegion = regionName;
+
+        if (!regionName) {
+            stopSpeaking();
+            return;
+        }
+
+        const el = findRegion(regionName);
+
+        console.log("TESTE PRIORIDADE AR = " + (SPEAK_PRIORITY[regionName] ?? DEFAULT_PRIORITY));
+        if (el) readContainer(el, SPEAK_PRIORITY[regionName] ?? DEFAULT_PRIORITY);
+    }
+
+    function getActiveRegion() {
+        return activeRegion;
     }
 
     function setEnabled(value) {
@@ -90,7 +153,8 @@
         updateToggleButtonLabel();
 
         if (enabled) {
-            readPaintingInfo();
+            const el = activeRegion && findRegion(activeRegion);
+            if (el) readContainer(el, SPEAK_PRIORITY[activeRegion] ?? DEFAULT_PRIORITY, true);
         } else {
             stopSpeaking();
         }
@@ -110,58 +174,105 @@
         if (!a11yButton) return;
         a11yButton.textContent = enabled ? '🔊 Áudio' : '🔇 Áudio';
         a11yButton.setAttribute('aria-pressed', String(enabled));
-        
+
         const altText = enabled ? 'Desativar modo de texto para fala' : 'Ativar modo de texto para fala';
         a11yButton.setAttribute('data-tts-alt', altText);
     }
 
-    function handlePigmentSelected(e) {
-        if (!enabled) return;
+    // Read orientation change message  
+    function setupOrientationWatcher() {
+        function isPortrait() {
+            return window.matchMedia('(orientation: portrait)').matches;
+        }
 
-        const { id, container } = e.detail || {};
-        if (!container) return;
+        let lastRegionBeforePortrait = null;
+        let wasPortrait = isPortrait();
 
-        if (id !== undefined && id === lastSpokenPigmentId) return;
-        lastSpokenPigmentId = id;
+        if (wasPortrait) {
+            lastRegionBeforePortrait = activeRegion ?? 'welcome';
+            setActiveRegion('portrait');
+        }
 
-        readContainer(container);
+        function checkOrientationChange() {
+            const nowPortrait = isPortrait();
+            if (nowPortrait === wasPortrait) return;
+            wasPortrait = nowPortrait;
+
+            if (nowPortrait) {
+                lastRegionBeforePortrait = activeRegion;
+                setActiveRegion('portrait');
+            } else {
+                setActiveRegion(lastRegionBeforePortrait);
+            }
+        }
+
+        window.addEventListener('orientationchange', checkOrientationChange);
+        window.addEventListener('resize', checkOrientationChange);
     }
 
-    function handleReadContainer(e) {
-        const { container } = e.detail || {};
-        readContainer(container);
-    }
+    // Read button on hover
+    function setupButtonHints() {
+        const buttonsToRead = document.querySelectorAll('button:not(#a11y-toggle-button)');
+        const allButtons = document.querySelectorAll('button');
 
-    function resetPigmentMemory() {
-        lastSpokenPigmentId = null;
-    }
+        const BUTTON_SPEAK_COOLDOWN_MS = 500;
+        let lastButtonClickTime = 0;
 
-    function setupDialogObservers() {
-        const dialogs = document.querySelectorAll('dialog');
-
-        dialogs.forEach(dialog => {
-            // close dialog
-            dialog.addEventListener('close', () => {
-                stopSpeaking();
-                Accessibility.resetPigmentMemory();
-                
-                if (dialog.id === 'molecule-dialog' && document.body.classList.contains('info-expanded')) {
-                    readContainer(document.querySelector('.info-container'));
-                } else {
-                    readPaintingInfo();
-                }
+        allButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                lastButtonClickTime = performance.now();
             });
-
-            // open dialog
-            const observer = new MutationObserver(() => {
-                if (dialog.open) {
-                    stopSpeaking();
-                    readContainer(dialog);
-                }
-            });
-
-            observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
         });
+
+        function speakButtonHint(button, force = false) {
+            const now = performance.now();
+            if (now - lastButtonClickTime < BUTTON_SPEAK_COOLDOWN_MS) return;
+
+            speak(getElementTTSText(button, force), DEFAULT_PRIORITY, force);
+        }
+
+        buttonsToRead.forEach(button => {
+            button.addEventListener('mouseenter', () => {
+                speakButtonHint(button);
+            });
+        });
+
+        if (a11yButton) {
+            a11yButton.addEventListener('mouseenter', () => {
+                speakButtonHint(a11yButton, true);
+            });
+        }
+
+        let lastTouchedButton = null;
+
+        document.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            if (!touch) return;
+
+            const elAtPoint = document.elementFromPoint(touch.clientX, touch.clientY);
+            const button = elAtPoint?.closest('button');
+
+            if (button !== lastTouchedButton) {
+                lastTouchedButton = button;
+                if (button) {
+                    const force = (button.id === 'a11y-toggle-button');
+                    speakButtonHint(button, force);
+                }
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchend', () => {
+            lastTouchedButton = null;
+        });
+    }
+
+    // Mobile autoplay unlock: speechSynthesis needs a user gesture before it can speak
+    function setupAudioUnlock() {
+        document.addEventListener('touchstart', () => {
+            if (!enabled || !activeRegion) return;
+            const el = findRegion(activeRegion);
+            if (el) readContainer(el, SPEAK_PRIORITY[activeRegion] ?? DEFAULT_PRIORITY);
+        }, { once: true });
     }
 
     // Initialization
@@ -173,11 +284,10 @@
             a11yButton.addEventListener('click', toggle);
         }
 
-        setupDialogObservers();
+        setupOrientationWatcher();
+        setupButtonHints();
+        setupAudioUnlock();
     });
-
-    document.addEventListener('a11y:pigment-selected', handlePigmentSelected);
-    document.addEventListener('a11y:read-container', handleReadContainer);
 
     window.Accessibility = {
         isEnabled,
@@ -186,22 +296,7 @@
         speak,
         stopSpeaking,
         readContainer,
-        readPaintingInfo,
-        resetPigmentMemory
+        setActiveRegion,
+        getActiveRegion
     };
-
-    const buttonsToRead = document.querySelectorAll('button:not(#a11y-toggle-button)');
-
-    buttonsToRead.forEach(button => {
-        if (!button) return;
-
-        button.addEventListener('mouseenter', () => {
-            speak(getElementTTSText(button));
-        });
-    });
-
-    a11yButton.addEventListener('mouseenter', () => {
-        speak(getElementTTSText(a11yButton, true), true);
-    });
-
 })();

@@ -79,17 +79,25 @@ document.addEventListener('DOMContentLoaded', () => {
         document.dispatchEvent(new CustomEvent('molecule-open'));
     });
 
-    closeBtn.addEventListener('click', () => {
-        dialog.close();
+    function closeMoleculeDialog() {
         viewer.clear();
+        dialog.close();
+    }
+
+    closeBtn.addEventListener('click', () => {
+        closeMoleculeDialog();
+    });
+
+    dialog.addEventListener('close', () => {
         document.dispatchEvent(new CustomEvent('molecule-close'));
+
+        const isExpanded = document.body.classList.contains('info-expanded');
+        Accessibility.setActiveRegion(isExpanded ? 'pigment' : 'painting');
     });
 
     dialog.addEventListener('click', (e) => {
         if (e.target === dialog) {
-            dialog.close();
-            viewer.clear();
-            document.dispatchEvent(new CustomEvent('molecule-close'));
+            closeMoleculeDialog();
         }
     });
 
@@ -199,7 +207,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const names = e.detail.label.map(({ element }) => ELEMENT_NAMES[element] || element);
         if (names.length && window.Accessibility) {
-            window.Accessibility.speak("Modelo 3D de uma molécula formada por átomos de " + names.join(", ") + ".");
+            labelDiv.dataset.ttsAlt = "Modelo 3D de uma molécula formada por átomos de " + names.join(", ") + ".";
+            Accessibility.setActiveRegion('molecule');
         }
     });
 });

@@ -16,7 +16,7 @@
             <div class="camera-container">
                 <canvas class="camera-view" id="analysis-canvas"></canvas>
             </div>
-            <div class="info-container">
+            <div class="info-container" data-a11y-region="pigment">
                 <span id="pigment-name" data-tts>Toque em algum lugar da obra de arte para começar.</span>
                 <span id="pigment-formula"></span>
                 <button id="molecule-view-button"
@@ -33,18 +33,18 @@
             </div>
         </div>
 
-        <dialog id="molecule-dialog">
+        <dialog id="molecule-dialog" data-a11y-region="molecule">
             <div class="molecule-dialog-header">
                 <span id="molecule-dialog-name"></span>
                 <button id="molecule-dialog-close" data-tts data-tts-alt="Botão de Fechar">✕</button>
             </div>
             <div class="molecule-viewer-wrapper">
                 <molecule-viewer id="molecule-viewer"></molecule-viewer>
-                <div id="molecule-label"></div>
+                <div id="molecule-label" data-tts></div>
             </div>
         </dialog>
 
-        <dialog id="artist-dialog">
+        <dialog id="artist-dialog" data-a11y-region="artist">
             <div class="artist-dialog-header">
                 <span id="artist-dialog-name" data-tts>Nome</span>
                 <button id="artist-dialog-close" data-tts data-tts-alt="Botão de Fechar">✕</button>
@@ -57,17 +57,22 @@
             </div>
         </dialog>
         
-        <div class="portrait-warning">
+        <div class="portrait-warning" data-tts data-a11y-region="portrait">
             <span>Por favor, rotacione seu dispositivo no modo paisagem</span>
         </div>
 
-        <dialog id="welcome-dialog">
+        <div id="welcome-backdrop"></div>
+        <div id="welcome-dialog" data-a11y-region="welcome">
             <span data-tts>
                 Para aproveitar melhor a experiência, utilize seu dispositivo em modo
                 paisagem com tela cheia. Será solicitado acesso à câmera.
             </span>
             <button type="button" id="welcome-dialog-button" data-tts data-tts-alt="Botão continuar">Continuar</button>
-        </dialog>
+        </div>
+
+        <div id="loading-overlay" data-tts data-a11y-region="loading">
+            <span>Carregando...</span>
+        </div>
 
         <video id="cam-input"
             src="{{ url_for('static', filename='test/webcam_test1.mp4') }}"
@@ -75,7 +80,7 @@
         <img id="mask-image" hidden>
         <canvas id="mask-canvas" hidden></canvas>
 
-        <div id="painting-info" hidden>
+        <div id="painting-info" hidden data-a11y-region="painting">
             <span id="painting-title" data-tts></span>
             <p id="painting-description" data-tts></p>
         </div>

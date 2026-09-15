@@ -57,6 +57,11 @@ const ACTIVE_PAINTING_POLLING_TIME = 5000 // Time between each check for a new a
 const COLOR_TOLERANCE = 5; // Tolerance for mask hex color match
 const ARTIST_SIGNATURE_COLOR = '#ff00ff'; // Color of artist easter egg
 
+let pigmentDebounceTimer = null;
+let pendingPigmentHex = null;
+let lastRenderedPigmentHex = null;
+const PIGMENT_DEBOUNCE_MS = 100;
+
 let lastValidPolygonTime = 0;
 const POLYGON_TIMEOUT_MS = 2000;
 
@@ -66,12 +71,11 @@ infoExpandButton.addEventListener('click', () => {
     if (isExpanded) {
         infoExpandButton.textContent = '→';
         infoExpandButton.setAttribute('data-tts-alt', 'Botão recolher painel');
-        Accessibility.readContainer(document.querySelector('.info-container'));
+        Accessibility.setActiveRegion('pigment');
     } else {
         infoExpandButton.textContent = '⛶';
         infoExpandButton.setAttribute('data-tts-alt', 'Botão expandir painel');
-        Accessibility.resetPigmentMemory();
-        Accessibility.readPaintingInfo();
+        Accessibility.setActiveRegion('painting');
     }
 });
 
@@ -278,6 +282,7 @@ function moveTouch(event) {
 
 function endTouch() {
     isTouching = false;
+    pendingPigmentHex = null;
 }
 
 function colorDistance(hex1, hex2) {
@@ -333,6 +338,7 @@ function updateTouch(event) {
 
     if (colorDistance(hexColor, ARTIST_SIGNATURE_COLOR) < COLOR_TOLERANCE) {
         document.getElementById('artist-dialog').showModal();
+        Accessibility.setActiveRegion("artist");
         return;
     }
 
@@ -351,58 +357,71 @@ function updateTouch(event) {
     if (match && match.compound) {
         const comp = match.compound;
 
-        moleculeViewerButton.style.display = 'block';
+        if (hexColor !== lastRenderedPigmentHex) {
+            lastRenderedPigmentHex = hexColor;
 
-        pigmentNameSpan.textContent = comp.name;
-        infoContainer.style.borderTop = "var(--default-gap) solid " + comp.color_hex;
-        pigmentFormulaSpan.textContent = comp.formula;
-        pigmentHistorySpan.innerHTML = comp.history ? ("<b>Contexto Histórico</b>: " + comp.history) : "";
-        pigmentStructureSpan.innerHTML = comp.structure ? ("<b>Estrutura</b>: " + comp.structure) : "";
-        pigmentColorExplanationSpan.innerHTML = comp.color_explanation ? ("<b>Por que essa cor?</b>: " + comp.color_explanation) : "";
-
-        // Add curiosities to HTML
-        pigmentCuriositiesUl.innerHTML = '';
-        const curiosities = comp.curiosities || [];
-        pigmentCuriositiesLabel.style.display = curiosities.length ? 'block' : 'none';
-        curiosities.forEach(item => {
-            const li = document.createElement('li');
-            li.textContent = item;
-            li.setAttribute('data-tts', '');
-            pigmentCuriositiesUl.appendChild(li);
-        });
-
-        // Add references to HTML
-        pigmentReferencesUl.innerHTML = '';
-        const references = comp.references || [];
-        pigmentReferencesLabel.style.display = references.length ? 'block' : 'none';
-        references.forEach(item => {
-            const li = document.createElement('li');
-            li.textContent = item;
-            li.setAttribute('data-tts', '');
-            pigmentReferencesUl.appendChild(li);
-        });
-
-        // Add molecule references to HTML
-        moleculeReferencesUl.innerHTML = '';
-        const moleculeReferences = comp.molecule_references || [];
-        moleculeReferencesLabel.style.display = references.length ? 'block' : 'none';
-        moleculeReferences.forEach(item => {
-            const li = document.createElement('li');
-            li.textContent = item;
-            li.setAttribute('data-tts', '');
-            moleculeReferencesUl.appendChild(li);
-        });
-
-        if (comp.molecule_filename) {
-            loadMolecule(comp.name, comp.molecule_filename);
             moleculeViewerButton.style.display = 'block';
-        } else {
-            moleculeViewerButton.style.display = 'none';
+
+            pigmentNameSpan.textContent = comp.name;
+            infoContainer.style.borderTop = "var(--default-gap) solid " + comp.color_hex;
+            pigmentFormulaSpan.textContent = comp.formula;
+            pigmentHistorySpan.innerHTML = comp.history ? ("<b>Contexto Histórico</b>: " + comp.history) : "";
+            pigmentStructureSpan.innerHTML = comp.structure ? ("<b>Estrutura</b>: " + comp.structure) : "";
+            pigmentColorExplanationSpan.innerHTML = comp.color_explanation ? ("<b>Por que essa cor?</b>: " + comp.color_explanation) : "";
+
+            // Add curiosities to HTML
+            pigmentCuriositiesUl.innerHTML = '';
+            const curiosities = comp.curiosities || [];
+            pigmentCuriositiesLabel.style.display = curiosities.length ? 'block' : 'none';
+            curiosities.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                li.setAttribute('data-tts', '');
+                pigmentCuriositiesUl.appendChild(li);
+            });
+
+            // Add references to HTML
+            pigmentReferencesUl.innerHTML = '';
+            const references = comp.references || [];
+            pigmentReferencesLabel.style.display = references.length ? 'block' : 'none';
+            references.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                li.setAttribute('data-tts', '');
+                pigmentReferencesUl.appendChild(li);
+            });
+
+            // Add molecule references to HTML
+            moleculeReferencesUl.innerHTML = '';
+            const moleculeReferences = comp.molecule_references || [];
+            moleculeReferencesLabel.style.display = references.length ? 'block' : 'none';
+            moleculeReferences.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                li.setAttribute('data-tts', '');
+                moleculeReferencesUl.appendChild(li);
+            });
+
+            if (comp.molecule_filename) {
+                loadMolecule(comp.name, comp.molecule_filename);
+                moleculeViewerButton.style.display = 'block';
+            } else {
+                moleculeViewerButton.style.display = 'none';
+            }
         }
 
-        document.dispatchEvent(new CustomEvent('a11y:pigment-selected', {
-            detail: { id: comp.name, container: document.getElementById('pigment-name').closest('.info-container') }
-        }));
+        if (hexColor !== pendingPigmentHex) {
+            pendingPigmentHex = hexColor;
+            clearTimeout(pigmentDebounceTimer);
+
+            pigmentDebounceTimer = setTimeout(() => {
+                Accessibility.setActiveRegion('pigment');
+            }, PIGMENT_DEBOUNCE_MS);
+        }
+
+    } else {
+        clearTimeout(pigmentDebounceTimer);
+        pendingPigmentHex = null;
     }
 }
 
@@ -530,27 +549,32 @@ function checkActivePainting() {
                 artistBiographyParagraph.textContent = currentPaintingArtist.biography;
                 artistReferenceParagraph.textContent = currentPaintingArtist.reference;
 
-                if (welcomeDismissed) {
-                    Accessibility.readPaintingInfo();
+                if (welcomeDismissed && Accessibility.getActiveRegion() !== 'loading' && Accessibility.getActiveRegion() !== 'welcome') {
+                    Accessibility.setActiveRegion('painting');
                 }
-                Accessibility.resetPigmentMemory();
             }
         })
         .catch(err => console.error("Error on the painting polling sync", err));
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    const welcomeBackdrop = document.getElementById("welcome-backdrop");
     const welcomeDialog = document.getElementById("welcome-dialog");
     const welcomeDialogButton = document.getElementById("welcome-dialog-button");
-    welcomeDialog.showModal();
 
-    welcomeDialogButton.addEventListener("click", () => {
-        welcomeDialog.close();
-    });
+    if (!Accessibility.getActiveRegion()) {
+        Accessibility.setActiveRegion('welcome');
+    }
 
-    welcomeDialog.addEventListener("close", async () => {
-        welcomeDialog.close();
+    welcomeDialogButton.addEventListener("click", async () => {
+        welcomeBackdrop.style.display = "none";
+        welcomeDialog.style.display = "none";
         welcomeDismissed = true;
+
+        const loadingOverlay = document.getElementById('loading-overlay');
+        loadingOverlay.style.display = "flex";
+
+        Accessibility.setActiveRegion('loading');
 
         try {
             // Toggles between video test mode and webcam
@@ -583,8 +607,21 @@ document.addEventListener("DOMContentLoaded", () => {
         
         window.addEventListener("resize", resizeCanvas);
         window.addEventListener("orientationchange", resizeCanvas);
+
+        waitUntilReady();
     });
 });
+
+function waitUntilReady() {
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const checkInterval = setInterval(() => {
+        if (video.videoWidth > 0 && isOpenCvReady) {
+            clearInterval(checkInterval);
+            loadingOverlay.style.display = "none";
+            Accessibility.setActiveRegion('painting');
+        }
+    }, 100);
+}
 
 checkActivePainting();
 setInterval(checkActivePainting, ACTIVE_PAINTING_POLLING_TIME);
