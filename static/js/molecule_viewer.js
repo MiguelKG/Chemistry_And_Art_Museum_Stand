@@ -51,9 +51,9 @@ class MoleculeViewer extends HTMLElement {
 
     clear() {
         if (!this._viewer) return;
+        this._viewer.spin(false);
         this._viewer.clear();
         this._viewer.render();
-        this._viewer.spin(false);
 
         document.dispatchEvent(new CustomEvent('molecule-label-update', { detail: { label: [] } }));
     }
@@ -86,6 +86,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     closeBtn.addEventListener('click', () => {
         closeMoleculeDialog();
+    });
+
+    dialog.addEventListener('cancel', () => {
+        viewer.clear();
     });
 
     dialog.addEventListener('close', () => {

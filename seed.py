@@ -42,9 +42,9 @@ def seed_database():
                 structure="Pigmento inorgânico/orgânico de origem animal obtido por carbonização (aquecimento com oxigênio limitado). Tem composição bifásica, sendo cerca de 10% a 20% fase carbonácea (domínios desorganizados de carbono com redes hexagonais semelhantes a fragmentos de grafeno) com o resto sendo fase mineral (composta predominantemente por hidroxiapatita (Ca₁₀(PO₄)₆(OH)₂), acrescida de cerca de 6% de carbonato de cálcio (CaCO₃) e traços de fosfato de magnésio).",
                 color_hex="#000000",
                 history="Pigmento negro de origem animal tradicional. O Ivory Black autêntico era obtido da carbonização de marfim, mas com o tempo os nomes tornaram-se sinônimos comerciais para variedades refinadas do Bone Black.",
-                color_explanation="A cor preta é produzida exclusivamente pela fase carbonácea, que absorve intensamente a luz visível em toda a amplitude do espectro, refletindo pouquíssima luz. A fase mineral (hidroxiapatita) não contribui para a cor escura.",
+                color_explanation="A cor preta é produzida exclusivamente pela fase carbonácea, que absorve intensamente a luz visível em toda a amplitude do espectro, refletindo pouquíssima luz.",
                 curiosities=[
-                    "Diferente do pigmento ''negro de carbono'' (quase 100% carbono), o Bone Black conserva mais de 80% de sua massa em fase mineral óssea.",
+                    "Diferente do pigmento \"negro de carbono\" (quase 100% carbono), o Bone Black conserva mais de 80% de sua massa em fase mineral óssea.",
                 ],
                 references=[
                     "DAVERI, Alessia; MALAGODI, Marco; VAGNINI, Manuela. The Bone Black Pigment Identification by Noninvasive, In Situ Infrared Reflection Spectroscopy. Journal of Analytical Methods in Chemistry, 2018, art. 6595643, 8 p. DOI: 10.1155/2018/6595643",
@@ -66,7 +66,7 @@ def seed_database():
                 formula="C₁₄H₈O₄ (Fórmula Representativa)",
                 structure="Pigmento orgânico do tipo laca (lake pigment), formado pela precipitação ou adsorção de um corante orgânico solúvel sobre um substrato inorgânico sólido e insolúvel. O substrato pode conter alumina hidratada, hidróxido de alumínio, sais de alumínio (Al³⁺), giz, gesso, argila, sulfato de bário ou óxido de zinco. A Alizarina (1,2-di-hidroxiantraquinona) pertence à família das antraquinonas, apresentando anéis aromáticos interligados, grupos carbonila e hidroxilas (-OH) que formam complexos com cátions metálicos como o Al(III).",
                 color_hex="#9F3543",
-                history="Extraído historicamente de fontes vegetais (garança/Rubia tinctorum, pau-brasil) ou animais (cochonilha, kermes). Com a patente da síntese da alizarina em 1868, surgiram as versões sintéticas no final do século XIX.",
+                history="Historicamente, o corante era extraído de insetos e fontes vegetais, como o famoso pau-brasil. A partir da patente da síntese da alizarina em 1868, versões sintéticas do pigmento começaram a surgir no final do século XIX.",
                 color_explanation="Os elétrons conjugados dos anéis da antraquinona e seus complexos metálicos absorvem comprimentos de onda específicos da luz visível, refletindo a faixa do vermelho.",
                 curiosities=[
                     "É utilizado para criar tons vermelhos profundos e luminosos em vestimentas, sendo aplicado em camadas finas.",
@@ -93,8 +93,8 @@ def seed_database():
                 formula="CdS",
                 structure="Pigmento inorgânico (sal/composto inorgânico semicondutor) de caráter misto (contribuição iônica e covalente), com transferência de carga do Cádmio (Cd²⁺) para o Enxofre (S²⁻). Ocorre na natureza principalmente em duas formas polimórficas cristalinas: a greenockita (estrutura hexagonal / wurtzita) e a hawleyita (estrutura cúbica / blenda de zinco).",
                 color_hex="#FFF600",
-                history="O elemento cádmio foi descoberto em 1817 por Friedrich Stromeyer, com a síntese do CdS descrita por Gay-Lussac em 1818 e sua comercialização iniciada em meados da década de 1840. Surgiu como uma alternativa vibrante e não tóxica ao \"Amarelo de Nápoles\" (antimoniato de chumbo). Foi amplamente adotado por artistas impressionistas e pós-impressionistas, como Vincent van Gogh, Henri Matisse, Edvard Munch e James Ensor.",
-                color_explanation="O CdS é um semicondutor com uma energia de banda proibida (band gap) de aproximadamente 2,42eV. Quando a luz incide sobre o pigmento, os elétrons absorvem energia e saltam da banda de valência para a banda de condução. Os comprimentos de onda não absorvidos (faixa do amarelo ao alaranjado) são então refletidos até os nossos olhos.",
+                history="Surgiu no século XIX como uma alternativa vibrante ao \"Amarelo de Nápoles\",  devido à sua toxicidade. O elemento cádmio foi descoberto em 1817 por Friedrich Stromeyer, e a síntese do CdS foi descrita por Gay-Lussac em 1818, sendo comercializado a partir da década de 1840. Tornou-se famoso ao ser amplamente adotado por artistas impressionistas e pós-impressionistas, como Van Gogh, Henri Matisse, Edvard Munch e James Ensor",
+                color_explanation="O CdS é um semicondutor com uma energia de banda proibida de aproximadamente 2,42eV. Quando a luz incide sobre o pigmento, os elétrons absorvem energia e saltam da banda de valência para a banda de condução. Os comprimentos de onda não absorvidos correspondem às faixas do amarelo ao alaranjado, sendo estes refletidos até os nossos olhos.",
                 curiosities=[
                     "Sofre um processo rápido de fotodegradação e oxidação na presença de luz UV/azul e umidade, formando compostos esbranquiçados (como carbonato, sulfato e oxalato de cádmio), o que provoca clareamento, lascamento e esfarelamento em pinturas onde foi utilizado.",
                     "Tem uso tecnológico devido a sua alta fotoatividade e propriedade semicondutora, sendo empregado em fotorresistores e na fabricação de células solares fotovoltaicas."
@@ -127,7 +127,7 @@ def seed_database():
                 formula="CaCO₃",
                 structure="Sal inorgânico (Pigmento inorgânico branco), sendo adotada na caracterização do pigmento como sua principal forma mineral a calcita (sistema cristalino trigonal / romboédrico). No cristal de calcita, os cátions Ca²⁺ ocupam posições coordenadas por seis oxigênios (octaedros), enquanto os grupos carbonato (CO₃²⁻) formam arranjos planares com a carga negativa deslocalizada entre os três átomos de oxigênio.",
                 color_hex="#EAE6DF",
-                history="É considerado provavelmente o pigmento branco mais antigo do mundo, utilizado desde períodos pré-históricos e na antiguidade a partir de fontes minerais (calcário, giz, mármore) e fontes biogênicas (conchas de ostras, corais e cascas de ovos). Devido ao seu limitado poder de cobertura em meios oleosos, foi utilizado principalmente na preparação de fundos para pintura (gesso) e em afrescos.",
+                history="É considerado provavelmente o pigmento branco mais antigo do mundo, utilizado desde períodos pré-históricos e na antiguidade a partir de fontes minerais como calcário, giz, mármore e fontes biogênicas, tal como conchas de ostras, corais e cascas de ovos. Devido ao seu limitado poder de cobertura em meios oleosos, foi utilizado principalmente na preparação de fundos para pintura e em afrescos.",
                 color_explanation="Diferente de pigmentos coloridos que absorvem comprimentos de onda específicos, o carbonato de cálcio promove um intenso espalhamento da luz visível. As partículas desviam a luz visível em múltiplas direções sem absorção seletiva, fazendo com que a luz refletida retorne integralmente aos olhos e seja percebida como branca.",
                 curiosities=[
                     "Carbonato de cálcio (CaCO₃) é o composto químico em sí, mas pode assumir forma de mineral cristalino (calcita), rocha sedimentar (calcário) e giz, sendo uma forma porosa de calcário rica em microfósseis de calcita.",
