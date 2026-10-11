@@ -22,7 +22,6 @@ let polygon = [];
 let lastTouchPoint = { x: 0, y: 0, time: 0 };
 let isTouching = false;
 
-let currentPaintingId = null;
 let cachedPigments = [];
 let currentPaintingArtist = null;
 
@@ -546,37 +545,32 @@ function loadMask() {
     console.log("Mask loaded");
 }
 
-function checkActivePainting() {
-    fetch('/api/current-painting-data')
-        .then(res => {
-            if (!res.ok) throw new Error("Totem offline or unconfigured");
-            return res.json();
-        })
-        .then(data => {
-            if (data.painting_id !== currentPaintingId) {
-                currentPaintingId = data.painting_id;
-                cachedPigments = data.pigments || [];
-                preloadMolecules(cachedPigments);
-                currentPaintingArtist = data.artist || null;
+function applyPaintingData(data) {
+    cachedPigments = data.pigments || [];
+    preloadMolecules(cachedPigments);
+    currentPaintingArtist = data.artist || null;
 
-                paintingTitleSpan.textContent = data.title;
-                paintingDescriptionParagraph.textContent = data.description || '';
+    paintingTitleSpan.textContent = data.title;
+    paintingDescriptionParagraph.textContent = data.description || '';
 
-                maskImage.onload = loadMask;
-                maskImage.src = data.mask_url;
+    maskImage.onload = loadMask;
+    maskImage.src = data.mask_url;
 
-                artistNameSpan.textContent = currentPaintingArtist.name;
-                artistImage.src = currentPaintingArtist.photo_url;
-                artistBiographyParagraph.textContent = currentPaintingArtist.biography;
-                artistReferenceParagraph.textContent = currentPaintingArtist.reference;
+    if (currentPaintingArtist) {
+        artistNameSpan.textContent = currentPaintingArtist.name;
+        artistImage.src = currentPaintingArtist.photo_url;
+        artistBiographyParagraph.textContent = currentPaintingArtist.biography;
+        artistReferenceParagraph.textContent = currentPaintingArtist.reference;
+    }
 
-                if (welcomeDismissed && Accessibility.getActiveRegion() !== 'loading' && Accessibility.getActiveRegion() !== 'welcome') {
-                    Accessibility.setActiveRegion('painting');
-                }
-            }
-        })
-        .catch(err => console.error("Error on the painting polling sync", err));
+    if (welcomeDismissed
+        && Accessibility.getActiveRegion() !== 'loading'
+        && Accessibility.getActiveRegion() !== 'welcome') {
+        Accessibility.setActiveRegion('painting');
+    }
 }
+
+PaintingSync.start(applyPaintingData);
 
 document.addEventListener("DOMContentLoaded", () => {
     const welcomeBackdrop = document.getElementById("welcome-backdrop");
@@ -643,9 +637,6 @@ function waitUntilReady() {
         }
     }, 100);
 }
-
-checkActivePainting();
-setInterval(checkActivePainting, ACTIVE_PAINTING_POLLING_TIME);
 
 function onOpenCvReady() {
     console.log("OpenCV.js is ready.");
