@@ -630,7 +630,12 @@ document.addEventListener("DOMContentLoaded", () => {
 function waitUntilReady() {
     const loadingOverlay = document.getElementById('loading-overlay');
     const checkInterval = setInterval(() => {
-        if (video.videoWidth > 0 && isOpenCvReady) {
+        if (
+            video.videoWidth > 0
+            && isOpenCvReady
+            && cachedPigments.length > 0
+            && maskCanvas.width > 0
+        ) {
             clearInterval(checkInterval);
             loadingOverlay.style.display = "none";
             Accessibility.setActiveRegion('painting');
