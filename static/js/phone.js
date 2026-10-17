@@ -24,6 +24,7 @@ let isTouching = false;
 
 let cachedPigments = [];
 let currentPaintingArtist = null;
+let maskLoaded = false;
 
 const infoExpandButton = document.getElementById("info-expand-button")
 
@@ -50,7 +51,6 @@ const artistReferenceParagraph = document.getElementById('artist-dialog-referenc
 let animationFrameId = null;
 
 const PROCESS_FPS = 30; // How many times per second opencv will search for ArUcos
-const ACTIVE_PAINTING_POLLING_TIME = 5000 // Time between each check for a new active painting
 const COLOR_TOLERANCE = 5; // Tolerance for mask hex color match
 const ARTIST_SIGNATURE_COLOR = '#ff00ff'; // Color of artist easter egg
 
@@ -86,8 +86,7 @@ document.addEventListener('molecule-open', () => {
 });
 
 document.addEventListener('molecule-close', () => {
-    video.play();
-    processFrame();
+    startLoop();
 });
 
 async function startStream() {
@@ -99,17 +98,11 @@ async function startStream() {
         video.srcObject = stream;
         
         video.onloadedmetadata = () => {
-            video.play();
-            processFrame(); 
+            startLoop();
         };
     } catch (err) {
         console.error("Access denied or error:", err);
     }
-}
-
-function startStreamTest() {
-    video.play();
-    processFrame();
 }
 
 function resizeCanvas() {
@@ -156,6 +149,8 @@ function detectAruco(frame) {
                 if (id === 1) points.tr = { x: corners.data32F[6], y: corners.data32F[7] };
                 if (id === 2) points.bl = { x: corners.data32F[2], y: corners.data32F[3] };
                 if (id === 3) points.br = { x: corners.data32F[0], y: corners.data32F[1] };
+
+                corners.delete();
             }
 
             if (points.tl && points.tr && points.bl && points.br) {
@@ -237,6 +232,12 @@ function drawOverlay() {
             lastTouchPoint.time = 0;
         }
     }
+}
+
+function startLoop() {
+    video.play();
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = requestAnimationFrame(processFrame);
 }
 
 function processFrame(time) {
@@ -515,7 +516,7 @@ function getMaskColor(u, v) {
             v * maskCanvas.height
         );
 
-    if (maskCanvas.width === 0 || maskCanvas.height === 0) {
+    if (!maskLoaded) {
         console.warn("Mask not loaded yet");
         return { r: 0, g: 0, b: 0 };
     }
@@ -542,6 +543,7 @@ function loadMask() {
 
     maskCtx.drawImage(maskImage, 0, 0);
 
+    maskLoaded = true;
     console.log("Mask loaded");
 }
 
@@ -553,6 +555,7 @@ function applyPaintingData(data) {
     paintingTitleSpan.textContent = data.title;
     paintingDescriptionParagraph.textContent = data.description || '';
 
+    maskLoaded = false;
     maskImage.onload = loadMask;
     maskImage.src = data.mask_url;
 
@@ -594,7 +597,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             // Toggles between video test mode and webcam
             if (video.src) {
-                startStreamTest();
+                startLoop();
             } else {
                 await startStream();
             }
@@ -605,8 +608,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 screen.orientation.lock("landscape").catch(() => {});
             }
         } catch (err) {
-            console.log("Landscape/Stream failed:", err);
-            startStreamTest();
+            console.log("Fullscreen/orientation not available:", err);
         }
 
         resizeCanvas();
@@ -634,7 +636,7 @@ function waitUntilReady() {
             video.videoWidth > 0
             && isOpenCvReady
             && cachedPigments.length > 0
-            && maskCanvas.width > 0
+            && maskLoaded
         ) {
             clearInterval(checkInterval);
             loadingOverlay.style.display = "none";
