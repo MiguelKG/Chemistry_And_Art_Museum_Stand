@@ -105,98 +105,99 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const ELEMENT_NAMES = {
+        // Non-metals
+        H: 'Hidrogênio',
+        C: 'Carbono',
+        N: 'Nitrogênio',
+        O: 'Oxigênio',
+        P: 'Fósforo',
+        S: 'Enxofre',
+        Se: 'Selênio',
+        
+        // Halogens
+        F: 'Flúor',
+        Cl: 'Cloro',
+        Br: 'Bromo',
+        I: 'Iodo',
+        
+        // Noble gases
+        He: 'Hélio',
+        Ne: 'Neônio',
+        Ar: 'Argônio',
+        Kr: 'Criptônio',
+        Xe: 'Xenônio',
+        Rn: 'Radônio',
+        
+        // Alkali metals
+        Li: 'Lítio',
+        Na: 'Sódio',
+        K: 'Potássio',
+        Rb: 'Rubídio',
+        Cs: 'Césio',
+        Fr: 'Frâncio',
+        
+        // Alkaline earth metals
+        Be: 'Berílio',
+        Mg: 'Magnésio',
+        Ca: 'Cálcio',
+        Sr: 'Estrôncio',
+        Ba: 'Bário',
+        Ra: 'Rádio',
+        
+        // Common and important transition metals
+        Sc: 'Escândio',
+        Ti: 'Titânio',
+        V: 'Vanádio',
+        Cr: 'Cromo',
+        Mn: 'Manganês',
+        Fe: 'Ferro',
+        Co: 'Cobalto',
+        Ni: 'Níquel',
+        Cu: 'Cobre',
+        Zn: 'Zinco',
+        Y: 'Ítrio',
+        Zr: 'Zircônio',
+        Nb: 'Nióbio',
+        Mo: 'Molibdênio',
+        Tc: 'Tecnécio',
+        Ru: 'Rutênio',
+        Rh: 'Ródio',
+        Pd: 'Paládio',
+        Ag: 'Prata',
+        Cd: 'Cádmio',
+        Hf: 'Háfnio',
+        Ta: 'Tântalo',
+        W: 'Tungstênio',
+        Re: 'Rênio',
+        Os: 'Ósmio',
+        Ir: 'Irídio',
+        Pt: 'Platina',
+        Au: 'Ouro',
+        Hg: 'Mercúrio',
+        
+        // Representative / Post-transition metals
+        Al: 'Alumínio',
+        Ga: 'Gálio',
+        In: 'Índio',
+        Sn: 'Estanho',
+        Tl: 'Tálio',
+        Pb: 'Chumbo',
+        Bi: 'Bismuto',
+        Po: 'Polônio',
+        Fl: 'Fleróvio',
+        
+        // Metalloids
+        B: 'Boro',
+        Si: 'Silício',
+        Ge: 'Germânio',
+        As: 'Arsênio',
+        Sb: 'Antimônio',
+        Te: 'Telúrio',
+        At: 'Astato'
+    };
+
     document.addEventListener('molecule-label-update', (e) => {
-        const ELEMENT_NAMES = {
-            // Non-metals
-            H: 'Hidrogênio',
-            C: 'Carbono',
-            N: 'Nitrogênio',
-            O: 'Oxigênio',
-            P: 'Fósforo',
-            S: 'Enxofre',
-            Se: 'Selênio',
-            
-            // Halogens
-            F: 'Flúor',
-            Cl: 'Cloro',
-            Br: 'Bromo',
-            I: 'Iodo',
-            
-            // Noble gases
-            He: 'Hélio',
-            Ne: 'Neônio',
-            Ar: 'Argônio',
-            Kr: 'Criptônio',
-            Xe: 'Xenônio',
-            Rn: 'Radônio',
-            
-            // Alkali metals
-            Li: 'Lítio',
-            Na: 'Sódio',
-            K: 'Potássio',
-            Rb: 'Rubídio',
-            Cs: 'Césio',
-            Fr: 'Frâncio',
-            
-            // Alkaline earth metals
-            Be: 'Berílio',
-            Mg: 'Magnésio',
-            Ca: 'Cálcio',
-            Sr: 'Estrôncio',
-            Ba: 'Bário',
-            Ra: 'Rádio',
-            
-            // Common and important transition metals
-            Sc: 'Escândio',
-            Ti: 'Titânio',
-            V: 'Vanádio',
-            Cr: 'Cromo',
-            Mn: 'Manganês',
-            Fe: 'Ferro',
-            Co: 'Cobalto',
-            Ni: 'Níquel',
-            Cu: 'Cobre',
-            Zn: 'Zinco',
-            Y: 'Ítrio',
-            Zr: 'Zircônio',
-            Nb: 'Nióbio',
-            Mo: 'Molibdênio',
-            Tc: 'Tecnécio',
-            Ru: 'Rutênio',
-            Rh: 'Ródio',
-            Pd: 'Paládio',
-            Ag: 'Prata',
-            Cd: 'Cádmio',
-            Hf: 'Háfnio',
-            Ta: 'Tântalo',
-            W: 'Tungstênio',
-            Re: 'Rênio',
-            Os: 'Ósmio',
-            Ir: 'Irídio',
-            Pt: 'Platina',
-            Au: 'Ouro',
-            Hg: 'Mercúrio',
-            
-            // Representative / Post-transition metals
-            Al: 'Alumínio',
-            Ga: 'Gálio',
-            In: 'Índio',
-            Sn: 'Estanho',
-            Tl: 'Tálio',
-            Pb: 'Chumbo',
-            Bi: 'Bismuto',
-            Po: 'Polônio',
-            Fl: 'Fleróvio',
-            
-            // Metalloids
-            B: 'Boro',
-            Si: 'Silício',
-            Ge: 'Germânio',
-            As: 'Arsênio',
-            Sb: 'Antimônio',
-            Te: 'Telúrio',
-            At: 'Astato'
-        };
 
         const labelDiv = document.getElementById('molecule-label');
         labelDiv.innerHTML = '';
