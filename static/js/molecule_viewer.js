@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const openBtn = document.getElementById('molecule-view-button');
 
     openBtn.addEventListener('click', () => {
+        const openStart = performance.now();
         dialog.showModal();
         requestAnimationFrame(() => {
             viewer.init();
@@ -75,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (viewer._currentContent) {
                 viewer._loadFile(viewer._currentContent, viewer._currentExtension);
             }
+            requestAnimationFrame(() => window.Metrics?.rec('molecule_open_ms', openStart));
         });
         document.dispatchEvent(new CustomEvent('molecule-open'));
     });

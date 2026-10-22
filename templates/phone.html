@@ -75,7 +75,7 @@
         </div>
 
         <video id="cam-input"
-            src="{{ url_for('static', filename='test/webcam_test1.mp4') }}"
+            
             autoplay loop muted playsinline hidden></video>
         <img id="mask-image" hidden>
         <canvas id="mask-canvas" hidden></canvas>
@@ -93,8 +93,11 @@
             }
         };
     </script>
+    <script src=" https://cdn.jsdelivr.net/npm/eruda@3.4.3/eruda.min.js "></script>
+    <script>eruda.init();</script>
     <script async src="{{ url_for('static', filename='lib/opencv.js') }}"></script>
     <script src="{{ url_for('static', filename='lib/3Dmol-min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/metrics.js') }}"></script>
     <script src="{{ url_for('static', filename='js/accessibility.js') }}"></script>
     <script src="{{ url_for('static', filename='js/molecule_viewer.js') }}"></script>
     <script src="{{ url_for('static', filename='js/artist_dialog.js') }}"></script>

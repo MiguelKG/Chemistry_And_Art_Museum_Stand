@@ -133,9 +133,8 @@ function detectAruco(frame) {
     let rejectedCandidates = new cv.MatVector(); 
 
     try {
-        // Grayscale conversion
+
         cv.cvtColor(frame, frameGray, cv.COLOR_RGBA2GRAY);
-        
         arucoDetector.detectMarkers(frameGray, markerCorners, markerIds, rejectedCandidates);
 
         let points = { tl: null, tr: null, bl: null, br: null };
@@ -248,6 +247,8 @@ function processFrame(time) {
         return;
     }
 
+    window.Metrics?.frame();
+
     // Crop and center
     const vw = video.videoWidth;
     const vh = video.videoHeight;
@@ -263,9 +264,11 @@ function processFrame(time) {
     if (isOpenCvReady && time - lastProcessTime > (1000 / PROCESS_FPS)) {
         lastProcessTime = time;
         
+        const detectStart = performance.now();
         let frame = cv.imread(canvas);
         detectAruco(frame);
         frame.delete();
+        window.Metrics?.rec('detection_ms', detectStart);
     }
     drawOverlay();
 
@@ -302,6 +305,8 @@ function colorDistance(hex1, hex2) {
 }
 
 function updateTouch(event) {
+
+    const touchStart = performance.now(); 
 
     const touch = event.touches?.[0] || event;
 
@@ -440,6 +445,7 @@ function updateTouch(event) {
             }, PIGMENT_DEBOUNCE_MS);
         }
 
+        window.Metrics?.rec('touch_to_panel_ms', touchStart);
     } else {
         clearTimeout(pigmentDebounceTimer);
         pendingPigmentHex = null;
@@ -544,6 +550,7 @@ function loadMask() {
     maskCtx.drawImage(maskImage, 0, 0);
 
     maskLoaded = true;
+    markLoadProgress();
     console.log("Mask loaded");
 }
 
@@ -629,6 +636,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
+let loadRecorded = false;
+
+function markLoadProgress() {
+    if (loadRecorded) return;
+    if (isOpenCvReady && cachedPigments.length > 0 && maskLoaded) {
+        loadRecorded = true;
+        window.Metrics?.rec('load_ms', 0);   // time since page start
+    }
+}
+
 function waitUntilReady() {
     const loadingOverlay = document.getElementById('loading-overlay');
     const checkInterval = setInterval(() => {
@@ -640,6 +657,7 @@ function waitUntilReady() {
         ) {
             clearInterval(checkInterval);
             loadingOverlay.style.display = "none";
+            window.Metrics?.rec('ready', 0);
             Accessibility.setActiveRegion('painting');
         }
     }, 100);
@@ -656,6 +674,7 @@ function onOpenCvReady() {
         
         frameGray = new cv.Mat();
         isOpenCvReady = true;
+        markLoadProgress();
     } catch (e) {
         console.error("Failed in starting ArUco detection components", e);
     }
