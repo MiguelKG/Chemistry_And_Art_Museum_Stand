@@ -164,7 +164,15 @@
             startScan();
             return;
         }
-        destinationFor(key)?.push(performance.now() - startTime);
+        
+        const dest = destinationFor(key);
+        if (!dest) return;
+        const value = performance.now() - startTime;
+        dest.push(value);
+
+        if (key === 'load_ms') {
+            console.log(`LOAD_MS ${value.toFixed(1)}`);
+        }
     }
 
     // Called once per frame by processFrame
