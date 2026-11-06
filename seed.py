@@ -150,28 +150,40 @@ def seed_database():
             ),
             # Unidentified pigments
             ChemicalCompound(
-                name="Desconhecido (verde)",
-                formula="",
-                structure="",
+                name="Óxido de cromo(III) (Possível)",
+                formula="Cr₂O₃",
+                structure="Pigmento inorgânico verde com estrutura cristalina do tipo coríndon. Os centros Cr(III) encontram-se coordenados a seis átomos de oxigênio em ambientes octaédricos; o material apresenta elevada estabilidade química e resistência à luz.",
                 color_hex="#41472F",
                 history=None,
                 color_explanation=None,
                 curiosities=None,
-                references=None,
-                molecule_references=None,
-                molecule_filename=None
+                references=[
+                    "AYUB, I. et al. Tin-, titanium-, and magnesium-doped α-Cr₂O₃: characterisation and rationalisation of the structures. Solid State Communications, v. 123, n. 3–4, p. 141–145, 2002. DOI: 10.1016/S0038-1098(02)00213-2. Disponível em: https://doi.org/10.1016/S0038-1098(02)00213-2",
+                    "MUSEUM OF FINE ARTS, BOSTON. Chromic oxide. CAMEO: Conservation and Art Materials Encyclopedia Online. Boston: MFA, s.d.-c. Disponível em: https://cameo.mfa.org/wiki/Chromic_oxide"
+                ],
+                molecule_references=[
+                    "Horton, M.K., Huck, P., Yang, R.X. et al. Accelerated data-driven materials science with the Materials Project. Nat. Mater. 24, 1522–1532 (2025). https://doi.org/10.1038/s41563-025-02272-0",
+                    "Anubhav Jain, Shyue Ping Ong, Geoffroy Hautier, Wei Chen, William Davidson Richards, Stephen Dacek, Shreyas Cholia, Dan Gunter, David Skinner, Gerbrand Ceder, Kristin A. Persson; Commentary: The Materials Project: A materials genome approach to accelerating materials innovation. APL Mater. 1 July 2013; 1 (1): 011002. https://doi.org/10.1063/1.4812323"
+                ],
+                molecule_filename="chromic_oxide.sdf"
             ),
             ChemicalCompound(
-                name="Desconhecido (marrom)",
-                formula="",
-                structure="",
+                name="Hematita (Possível)",
+                formula="α-Fe₂O₃",
+                structure="Componente de pigmentos terrosos; presença não confirmada na pintura. Óxido de ferro(III) de fórmula α-Fe₂O₃, com estrutura cristalina do tipo coríndon, constituída por centros Fe(III) em coordenação aproximadamente octaédrica com oxigênio, formando unidades FeO₆.",
                 color_hex="#635147",
                 history=None,
                 color_explanation=None,
                 curiosities=None,
-                references=None,
-                molecule_references=None,
-                molecule_filename=None
+                references=[
+                    "MUSEUM OF FINE ARTS, BOSTON. Hematite. CAMEO: Conservation and Art Materials Encyclopedia Online. Boston: MFA, s.d.-d. Disponível em: https://cameo.mfa.org/wiki/Hematite",
+                    "ROBERTS, A. P. et al. Magnetic Domain State and Anisotropy in Hematite (α-Fe₂O₃) From First-Order Reversal Curve Diagrams. Journal of Geophysical Research: Solid Earth, 2021. DOI: 10.1029/2021JB023027. Disponível em: https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2021JB023027"
+                ],
+                molecule_references=[
+                    "Horton, M.K., Huck, P., Yang, R.X. et al. Accelerated data-driven materials science with the Materials Project. Nat. Mater. 24, 1522–1532 (2025). https://doi.org/10.1038/s41563-025-02272-0",
+                    "Anubhav Jain, Shyue Ping Ong, Geoffroy Hautier, Wei Chen, William Davidson Richards, Stephen Dacek, Shreyas Cholia, Dan Gunter, David Skinner, Gerbrand Ceder, Kristin A. Persson; Commentary: The Materials Project: A materials genome approach to accelerating materials innovation. APL Mater. 1 July 2013; 1 (1): 011002. https://doi.org/10.1063/1.4812323"
+                ],
+                molecule_filename="hematite.sdf"
             )
         ]
 
