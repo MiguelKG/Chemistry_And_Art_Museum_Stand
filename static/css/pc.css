@@ -10,20 +10,20 @@ body {
     height: 100vh;
     display: grid;
     grid-template-columns: 2fr 9fr;
-    grid-template-rows: 1fr 3fr;
+    grid-template-rows: 1.3fr 2.7fr;
     gap: var(--default-gap);
     padding: var(--default-gap);
 }
 
 .title-container {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
     text-align: center;
 }
 
 .title-container h1 {
-    font-size: 1.4rem;
+    font-size: 1.0rem;
 }
 
 .menu-container-section {
@@ -77,7 +77,11 @@ body {
 }
 
 .aruco {
-    width: 45px;
+    width: clamp(
+        30px,
+        calc(60px + ((100vw - 1366px) + (100vh - 768px)) * 0.07),
+        25vw
+    );
     border: 1px solid var(--font-color);
     aspect-ratio: 1/1;
     object-fit: contain;
@@ -131,9 +135,5 @@ body {
 
     .painting-container {
         grid-row: 3;
-    }
-
-    .aruco {
-        width: 30px;
     }
 }

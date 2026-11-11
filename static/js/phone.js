@@ -223,10 +223,13 @@ function drawOverlay() {
 
             ctx.save();
             ctx.globalAlpha = opacity;
-            ctx.fillStyle = "orange";
+            ctx.fillStyle = lastTouchPoint.color;
             ctx.beginPath();
             ctx.arc(lastTouchPoint.x, lastTouchPoint.y, 20, 0, Math.PI * 2);
             ctx.fill();
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.5)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
             ctx.restore();
         } else {
             lastTouchPoint.time = 0;
@@ -374,6 +377,7 @@ function updateTouch(event) {
     }
 
     match = match?.pigment;
+    lastTouchPoint.color = match?.compound?.color_hex;
 
     if (match && match.compound) {
         const comp = match.compound;
