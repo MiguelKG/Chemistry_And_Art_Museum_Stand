@@ -117,6 +117,12 @@ A câmera exige HTTPS. O servidor usa um certificado autoassinado, portanto o na
     └── artists/          # Fotos dos artistas (não versionado)
 ```
 
+## Como citar
+
+Se este projeto ou o texto do trabalho forem úteis para você, cite:
+
+CARRARO, Miguel. Desenvolvimento de totem interativo integrando química e artes visuais baseado em interação web mobile. 2026. 56 f. Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação) – Centro de Desenvolvimento Tecnológico, Universidade Federal de Pelotas, Pelotas, 2026.
+
 ## Créditos
 
 - **Pigmentos identificados:** LOPES, L. Q. et al. Investigação e contextualização de técnicas e materiais da artista pelotense Benette Casaretto Motta - ações preliminares. *Revista Eletrônica Ventilando Acervos*, v. especial, n. 1, p. 90-105, 2023.
